@@ -1,0 +1,12 @@
+[project]
+name = "mexico-launch-agent"
+version = "0.1.0"
+requires-python = ">=3.12"
+dependencies = [
+    "google-adk>=1.27.4,<2.0.0",
+    "fastapi>=0.124",
+    "uvicorn>=0.40",
+    "python-dotenv>=1.0",
+    "httpx>=0.28",
+    "pydantic>=2",
+]

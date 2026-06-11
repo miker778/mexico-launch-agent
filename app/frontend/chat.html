@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+<title>Mariana — Mexico Business Launch</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700;800&family=Space+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --accent: #1A73E8; --accent-light: rgba(26,115,232,0.06);
+  --bg: #FAFAFA; --surface: #FFFFFF; --border: rgba(0,0,0,0.06);
+  --text: #0A0A0A; --text-secondary: #555; --text-disabled: #999;
+  --font: 'Space Grotesk', -apple-system, BlinkMacSystemFont, sans-serif;
+  --mono: 'Space Mono', monospace;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+html, body { height:100%; overflow:hidden; }
+body { font-family:var(--font); background:var(--bg); color:var(--text); }
+
+@keyframes fade-up    { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:translateY(0); } }
+@keyframes pulse-dot  { 0%,100% { opacity:1; transform:scale(1); } 50% { opacity:0.3; transform:scale(0.7); } }
+@keyframes spin       { from { transform:rotate(0deg); } to { transform:rotate(360deg); } }
+@keyframes overlay-in { from { opacity:0; } to { opacity:1; } }
+@keyframes card-in    { from { opacity:0; transform:scale(0.93) translateY(20px); } to { opacity:1; transform:scale(1) translateY(0); } }
+@keyframes row-in     { from { opacity:0; transform:translateX(-10px); } to { opacity:1; transform:translateX(0); } }
+@keyframes shimmer    { 0%,100% { opacity:0.5; } 50% { opacity:1; } }
+@keyframes pulse-ring { 0% { box-shadow:0 0 0 0 rgba(26,115,232,0.35); } 70% { box-shadow:0 0 0 10px rgba(26,115,232,0); } 100% { box-shadow:0 0 0 0 rgba(26,115,232,0); } }
+@keyframes pop-in     { from { opacity:0; transform:scale(0.4); } to { opacity:1; transform:scale(1); } }
+
+.lang-toggle { display:flex; gap:2px; background:rgba(0,0,0,0.04); border-radius:100px; padding:2px; flex-shrink:0; }
+.lang-toggle button { padding:3px 10px; border:none; border-radius:100px; background:transparent; font-size:10px; font-weight:600; cursor:pointer; font-family:Space Mono,monospace; color:#999; transition:all 200ms; }
+.lang-toggle button.active { background:var(--accent); color:#fff; }
+
+/* ── Pipeline overlay (lives in body, never touched by render()) ── */
+#pipeline-overlay {
+  position:fixed; inset:0; z-index:200;
+  background:rgba(6, 8, 18, 0.85);
+  backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px);
+  display:flex; align-items:center; justify-content:center;
+  padding:20px;
+  animation:overlay-in 0.3s ease-out;
+}
+#pipeline-card {
+  background:#fff; border-radius:22px;
+  padding:28px 24px 24px;
+  max-width:400px; width:100%;
+  box-shadow:0 28px 80px rgba(0,0,0,0.35), 0 4px 20px rgba(0,0,0,0.15);
+  animation:card-in 0.45s cubic-bezier(0.34,1.56,0.64,1);
+  max-height:90vh; overflow-y:auto;
+}
+
+/* Header */
+.pl-flag {
+  width:52px; height:52px; border-radius:50%;
+  background:linear-gradient(135deg,#1A73E8,#4A90D9);
+  display:flex; align-items:center; justify-content:center;
+  font-size:24px; margin:0 auto 14px;
+  box-shadow:0 4px 18px rgba(26,115,232,0.3);
+  animation:pulse-ring 2s ease-out infinite;
+}
+.pl-title { font-size:17px; font-weight:700; text-align:center; margin-bottom:3px; }
+.pl-sub   { font-size:11px; font-family:var(--mono); color:#999; text-align:center; letter-spacing:0.03em; margin-bottom:20px; }
+
+/* Phase label */
+.phase-label {
+  font-size:10px; font-family:var(--mono); text-transform:uppercase;
+  letter-spacing:0.08em; font-weight:700;
+  padding:4px 10px; border-radius:100px; margin-bottom:8px; display:inline-block;
+}
+.phase-label.par { background:rgba(124,58,237,0.08); color:#7C3AED; }
+.phase-label.seq { background:var(--accent-light); color:var(--accent); }
+
+/* Agent rows */
+.agent-rows { display:flex; flex-direction:column; gap:6px; margin-bottom:10px; }
+
+.agent-row {
+  display:flex; align-items:center; gap:10px;
+  padding:9px 12px; border-radius:12px;
+  border:1.5px solid transparent;
+  transition:background 0.3s ease, border-color 0.3s ease, opacity 0.3s ease;
+  background:#F8F9FA;
+  opacity:0.45;
+}
+.agent-row.active {
+  background:#EEF4FF; border-color:rgba(26,115,232,0.18);
+  opacity:1; animation:row-in 0.3s ease-out;
+}
+.agent-row.done {
+  background:#F0FAF4; border-color:rgba(34,197,94,0.18); opacity:1;
+}
+
+/* Icon circle */
+.ar-icon {
+  width:32px; height:32px; border-radius:50%; flex-shrink:0;
+  background:#fff; box-shadow:0 1px 4px rgba(0,0,0,0.08);
+  display:flex; align-items:center; justify-content:center;
+  font-size:14px; position:relative; transition:background 0.3s, box-shadow 0.3s;
+}
+.agent-row.active .ar-icon {
+  background:linear-gradient(135deg,#1A73E8,#4A90D9);
+  box-shadow:0 2px 10px rgba(26,115,232,0.28);
+}
+.agent-row.done .ar-icon {
+  background:#22C55E;
+  box-shadow:0 2px 10px rgba(34,197,94,0.22);
+}
+.ar-spinner {
+  position:absolute; inset:-2px;
+  border:2px solid rgba(26,115,232,0.15);
+  border-top-color:#fff;
+  border-radius:50%;
+  animation:spin 0.75s linear infinite;
+  display:none;
+}
+.agent-row.active .ar-spinner { display:block; }
+.agent-row.done   .ar-spinner { display:none; }
+.ar-emoji { font-size:14px; transition:filter 0.2s; }
+.agent-row.active .ar-emoji, .agent-row.done .ar-emoji { filter:brightness(10); }
+
+/* Row text */
+.ar-body { flex:1; min-width:0; }
+.ar-name {
+  font-size:13px; font-weight:600; color:#0A0A0A;
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+}
+.agent-row.pending .ar-name { color:#999; }
+.ar-status {
+  font-size:10px; font-family:var(--mono); color:#BBB; margin-top:1px;
+}
+.agent-row.active .ar-status { color:#1A73E8; animation:shimmer 1s ease-in-out infinite; }
+.agent-row.done   .ar-status { color:#22C55E; }
+
+/* Checkmark */
+.ar-check {
+  font-size:14px; color:#22C55E; opacity:0;
+  transform:scale(0.4);
+  transition:opacity 0.25s, transform 0.25s cubic-bezier(0.34,1.56,0.64,1);
+}
+.agent-row.done .ar-check { opacity:1; transform:scale(1); animation:pop-in 0.25s cubic-bezier(0.34,1.56,0.64,1); }
+
+/* Divider between phases */
+.pl-divider {
+  border:none; border-top:1px solid rgba(0,0,0,0.06); margin:10px 0;
+}
+</style>
+</head>
+<body>
+<div id="app" style="display:flex;flex-direction:column;height:100dvh;background:var(--bg);font-family:var(--font)"></div>
+
+<script>
+const ACCENT = '#1A73E8';
+let lang = localStorage.getItem('mxlaunch-lang') || 'en';
+
+const T = {
+  en: {
+    title:'Mexico Business Launch',subtitle:'Your personalized legal roadmap in minutes. RESICO, company, or foreigner path — formal in days, not months.',
+    samples:['I work informally and want to register for RESICO and start invoicing','I\'m a foreigner / digital nomad — how do I work legally in Mexico?','I sell on Amazon / Etsy and receive payments from abroad','I want to open a coffee shop in Monterrey — first business'],
+    inputPlaceholder:'Type your message...',errorConnect:'Failed to connect.',advisor:'Launch Advisor',
+    pipelineTitle:'Building your launch plan',pipelineSubtitle:'9 agents · Vertex AI · google_search',
+    phaseParallel:'⚡ Parallel phase',phaseSequential:'Sequential',
+    stActive:'running...',stDone:'done',stPending:'waiting',
+  },
+  es: {
+    title:'Mexico Business Launch',subtitle:'Tu hoja de ruta legal personalizada en minutos. RESICO, empresa, o ruta extranjero — formal en días, no meses.',
+    samples:['Trabajo de manera informal y quiero registrarme en RESICO','Soy extranjero / nómada digital — ¿cómo trabajo legalmente en México?','Vendo en Amazon o Etsy y recibo pagos del extranjero','Quiero abrir una cafetería en Monterrey, primer negocio'],
+    inputPlaceholder:'Escribe tu mensaje...',errorConnect:'Error al conectar con el servidor.',advisor:'Asesora de Lanzamiento',
+    pipelineTitle:'Construyendo tu plan de lanzamiento',pipelineSubtitle:'9 agentes · Vertex AI · google_search',
+    phaseParallel:'⚡ Fase paralela',phaseSequential:'Secuencial',
+    stActive:'ejecutando...',stDone:'listo',stPending:'esperando',
+  }
+};
+
+// All individual agents shown in the overlay
+// group: 'intel' = parallel phase; 'post' = sequential after
+const AGENT_DEFS = [
+  {name:'researcher',         label:'Researcher',          labelEs:'Investigador',       icon:'🔍', group:'intel'},
+  {name:'trademark_searcher', label:'Trademark Search',    labelEs:'Búsqueda IMPI',      icon:'™️',  group:'intel'},
+  {name:'domain_checker',     label:'Domain Check',        labelEs:'Verificar Dominio',  icon:'🌐', group:'intel'},
+  {name:'market_agent',       label:'Market Research',     labelEs:'Investigación Mercado', icon:'📍', group:'intel'},
+  {name:'funding_agent',      label:'Funding Programs',    labelEs:'Programas de Fondeo', icon:'💰', group:'intel'},
+  {name:'sat_agent',          label:'SAT Verification',    labelEs:'Verificación SAT',   icon:'🏦', group:'intel'},
+  {name:'validator',          label:'Validator',           labelEs:'Validador',          icon:'✅', group:'post'},
+  {name:'doc_builder',        label:'Doc Builder',         labelEs:'Constructor',        icon:'📝', group:'post'},
+];
+
+// Map all agent names (including orchestrator names) to their leaf agent
+const AGENT_ALIAS = {
+  intel_phase:'researcher', // first intel fires when phase starts
+  brand_agent:'trademark_searcher',
+  launch_pipeline:'doc_builder',
+};
+
+const app = document.getElementById('app');
+let messages = [];
+let loading = false;
+const sessionId = 'chat-' + crypto.randomUUID();
+
+// ── Pipeline overlay state ──────────────────────────────────────────────────
+// Lives in document.body — render() never touches it
+let overlayEl = null;
+let agentStates = {}; // name -> 'pending' | 'active' | 'done'
+let lastActiveIntel = null;
+
+function t(k){ return T[lang][k]; }
+
+function initAgentStates(){
+  agentStates = {};
+  AGENT_DEFS.forEach(function(a){ agentStates[a.name] = 'pending'; });
+  lastActiveIntel = null;
+}
+
+function showOverlay(){
+  if(overlayEl) return;
+  initAgentStates();
+  overlayEl = buildOverlayEl();
+  document.body.appendChild(overlayEl);
+}
+
+function hideOverlay(){
+  if(overlayEl){ overlayEl.remove(); overlayEl = null; }
+}
+
+function buildOverlayEl(){
+  var ov = document.createElement('div');
+  ov.id = 'pipeline-overlay';
+
+  var card = document.createElement('div');
+  card.id = 'pipeline-card';
+
+  // Flag + title
+  var flag = document.createElement('div');
+  flag.className = 'pl-flag';
+  flag.textContent = '🇲🇽';
+  var ptitle = document.createElement('div');
+  ptitle.className = 'pl-title';
+  ptitle.textContent = t('pipelineTitle');
+  var psub = document.createElement('div');
+  psub.className = 'pl-sub';
+  psub.textContent = t('pipelineSubtitle');
+  card.appendChild(flag);
+  card.appendChild(ptitle);
+  card.appendChild(psub);
+
+  // Parallel phase label
+  var parLabel = document.createElement('div');
+  parLabel.className = 'phase-label par';
+  parLabel.textContent = t('phaseParallel');
+  card.appendChild(parLabel);
+
+  // Intel rows
+  var intelRows = document.createElement('div');
+  intelRows.className = 'agent-rows';
+  AGENT_DEFS.filter(function(a){ return a.group==='intel'; }).forEach(function(a){
+    intelRows.appendChild(buildAgentRow(a));
+  });
+  card.appendChild(intelRows);
+
+  // Divider
+  var hr = document.createElement('hr');
+  hr.className = 'pl-divider';
+  card.appendChild(hr);
+
+  // Post rows (validator, doc_builder)
+  var postRows = document.createElement('div');
+  postRows.className = 'agent-rows';
+  AGENT_DEFS.filter(function(a){ return a.group==='post'; }).forEach(function(a){
+    postRows.appendChild(buildAgentRow(a));
+  });
+  card.appendChild(postRows);
+
+  ov.appendChild(card);
+  return ov;
+}
+
+function buildAgentRow(def){
+  var row = document.createElement('div');
+  row.className = 'agent-row pending';
+  row.setAttribute('data-agent', def.name);
+
+  var iconWrap = document.createElement('div');
+  iconWrap.className = 'ar-icon';
+  var emoji = document.createElement('span');
+  emoji.className = 'ar-emoji';
+  emoji.textContent = def.icon;
+  var spinner = document.createElement('div');
+  spinner.className = 'ar-spinner';
+  iconWrap.appendChild(emoji);
+  iconWrap.appendChild(spinner);
+
+  var body = document.createElement('div');
+  body.className = 'ar-body';
+  var name = document.createElement('div');
+  name.className = 'ar-name';
+  name.textContent = lang==='es' ? def.labelEs : def.label;
+  var status = document.createElement('div');
+  status.className = 'ar-status';
+  status.textContent = t('stPending');
+  body.appendChild(name);
+  body.appendChild(status);
+
+  var chk = document.createElement('div');
+  chk.className = 'ar-check';
+  chk.textContent = '✓';
+
+  row.appendChild(iconWrap);
+  row.appendChild(body);
+  row.appendChild(chk);
+  return row;
+}
+
+function setAgentState(name, state){
+  if(!overlayEl) return;
+  agentStates[name] = state;
+  var row = overlayEl.querySelector('[data-agent="'+name+'"]');
+  if(!row) return;
+  row.className = 'agent-row ' + state;
+  var statusEl = row.querySelector('.ar-status');
+  if(!statusEl) return;
+  if(state==='active')   statusEl.textContent = t('stActive');
+  else if(state==='done') statusEl.textContent = t('stDone') + ' ✓';
+  else                    statusEl.textContent = t('stPending');
+}
+
+function markIntelDone(){
+  AGENT_DEFS.filter(function(a){ return a.group==='intel'; }).forEach(function(a){
+    if(agentStates[a.name] !== 'done') setAgentState(a.name, 'done');
+  });
+}
+
+function markAllDone(){
+  AGENT_DEFS.forEach(function(a){ setAgentState(a.name, 'done'); });
+}
+
+function onAgentProgress(rawName){
+  if(!overlayEl) showOverlay();
+
+  // Resolve alias
+  var name = AGENT_ALIAS[rawName] || rawName;
+
+  // If validator or doc_builder fires, close out previous phase first
+  if(name === 'validator'){
+    markIntelDone();
+    setAgentState('validator', 'active');
+  } else if(name === 'doc_builder'){
+    markIntelDone();
+    setAgentState('validator', 'done');
+    setAgentState('doc_builder', 'active');
+  } else {
+    // Intel agent
+    var def = AGENT_DEFS.find(function(a){ return a.name===name; });
+    if(!def) return;
+    // Mark previously active intel as done if a different one fires
+    if(lastActiveIntel && lastActiveIntel !== name && agentStates[lastActiveIntel]==='active'){
+      setAgentState(lastActiveIntel, 'done');
+    }
+    setAgentState(name, 'active');
+    lastActiveIntel = name;
+  }
+}
+
+// ── Main render (chat UI only — never touches the overlay) ─────────────────
+function render(){
+  app.innerHTML = '';
+
+  // Header
+  var header = el('div',{padding:'14px 20px',display:'flex',alignItems:'center',justifyContent:'space-between',background:'rgba(255,255,255,0.8)',backdropFilter:'blur(20px)',WebkitBackdropFilter:'blur(20px)',borderBottom:'1px solid var(--border)',flexShrink:'0',zIndex:'10'});
+  var homeLink = el('a',{display:'flex',alignItems:'center',gap:'10px',textDecoration:'none',cursor:'pointer'});
+  homeLink.href = '/';
+  var av = el('div',{width:'34px',height:'34px',borderRadius:'50%',background:'linear-gradient(135deg, #1A73E8, #4A90D9)',display:'flex',alignItems:'center',justifyContent:'center',fontSize:'16px',color:'#fff',flexShrink:'0',boxShadow:'0 2px 8px rgba(26,115,232,0.25)'}); av.textContent='🇲🇽';
+  var td = el('div',{minWidth:'0'});
+  var nm = el('div',{fontSize:'15px',fontWeight:'600',color:'#0A0A0A',lineHeight:'1.2'}); nm.textContent='Mariana';
+  var sb = el('div',{fontSize:'11px',color:'#999',fontFamily:'Space Mono,monospace',letterSpacing:'0.02em'}); sb.textContent=t('advisor');
+  td.appendChild(nm); td.appendChild(sb);
+  homeLink.appendChild(av); homeLink.appendChild(td);
+  var lg = document.createElement('div');
+  lg.className = 'lang-toggle';
+  var be = document.createElement('button'); be.textContent='EN'; be.className=lang==='en'?'active':''; be.onclick=function(){lang='en';localStorage.setItem('mxlaunch-lang','en');document.documentElement.lang='en';render();};
+  var bs = document.createElement('button'); bs.textContent='ES'; bs.className=lang==='es'?'active':''; bs.onclick=function(){lang='es';localStorage.setItem('mxlaunch-lang','es');document.documentElement.lang='es';render();};
+  lg.appendChild(be); lg.appendChild(bs);
+  header.appendChild(homeLink); header.appendChild(lg);
+  app.appendChild(header);
+
+  // Messages area
+  var ma = el('div',{flex:'1',overflowY:'auto',padding:'16px 0'});
+  var mi = el('div',{maxWidth:'680px',margin:'0 auto',padding:'0 16px'});
+
+  if(messages.length===0){
+    var emp = el('div',{textAlign:'center',padding:'60px 16px 40px',animation:'fade-up 0.5s ease-out'});
+    var bi = el('div',{width:'64px',height:'64px',borderRadius:'50%',background:'linear-gradient(135deg, #1A73E8, #4A90D9)',display:'flex',alignItems:'center',justifyContent:'center',fontSize:'28px',color:'#fff',margin:'0 auto 20px auto',boxShadow:'0 4px 20px rgba(26,115,232,0.2)'}); bi.textContent='🇲🇽';
+    emp.appendChild(bi);
+    var ht = el('div',{fontSize:'22px',fontWeight:'700',color:'#0A0A0A',marginBottom:'4px'}); ht.textContent=t('title'); emp.appendChild(ht);
+    var hs = el('div',{fontSize:'14px',color:'#888',marginBottom:'28px',lineHeight:'1.5'}); hs.innerHTML=t('subtitle'); emp.appendChild(hs);
+    var pl = el('div',{display:'flex',flexWrap:'wrap',gap:'6px',justifyContent:'center',maxWidth:'480px',margin:'0 auto'});
+    T[lang].samples.forEach(function(s){
+      var b = el('button',{background:'#fff',border:'1px solid rgba(0,0,0,0.08)',borderRadius:'100px',padding:'9px 16px',fontSize:'13px',color:'#555',cursor:'pointer',fontFamily:'Space Grotesk,sans-serif',transition:'all 200ms'});
+      b.textContent=s; b.onmouseenter=function(){b.style.borderColor=ACCENT;b.style.color=ACCENT;}; b.onmouseleave=function(){b.style.borderColor='rgba(0,0,0,0.08)';b.style.color='#555';}; b.onclick=function(){sendMessage(s);}; pl.appendChild(b);
+    });
+    emp.appendChild(pl); mi.appendChild(emp);
+  } else {
+    messages.forEach(function(msg){
+      var r = el('div',{display:'flex',justifyContent:msg.role==='user'?'flex-end':'flex-start',marginBottom:'8px',animation:'fade-up 0.3s ease-out'});
+      var b = el('div',{maxWidth:'82%',background:msg.role==='user'?'#1A73E8':'#fff',color:msg.role==='user'?'#fff':'#333',borderRadius:msg.role==='user'?'18px 18px 4px 18px':'18px 18px 18px 4px',padding:'12px 16px',boxShadow:msg.role==='user'?'0 2px 8px rgba(26,115,232,0.2)':'0 1px 3px rgba(0,0,0,0.04), 0 0 0 1px rgba(0,0,0,0.02)',lineHeight:'1.55',fontSize:'15px',whiteSpace:'pre-wrap'});
+      b.textContent=msg.text; r.appendChild(b); mi.appendChild(r);
+    });
+  }
+
+  if(loading){
+    var lr = el('div',{display:'flex',gap:'4px',padding:'14px 16px',animation:'fade-up 0.3s ease-out'});
+    [0,1,2].forEach(function(i){ lr.appendChild(el('div',{width:'6px',height:'6px',borderRadius:'50%',background:'#CCC',animation:'pulse-dot 1.2s ease-in-out '+(i*0.15)+'s infinite'})); });
+    mi.appendChild(lr);
+  }
+
+  var sp = el('div'); sp.id='bottom'; mi.appendChild(sp); ma.appendChild(mi);
+  app.appendChild(ma);
+
+  // Input bar
+  var iw = el('div',{flexShrink:'0',background:'rgba(255,255,255,0.8)',backdropFilter:'blur(20px)',WebkitBackdropFilter:'blur(20px)',borderTop:'1px solid var(--border)'});
+  var ii = el('div',{maxWidth:'680px',margin:'0 auto',padding:'10px 16px'});
+  var ib = el('div',{display:'flex',gap:'8px',background:'#fff',borderRadius:'20px',border:'1px solid rgba(0,0,0,0.08)',padding:'4px 4px 4px 16px',boxShadow:'0 1px 3px rgba(0,0,0,0.03), 0 4px 12px rgba(0,0,0,0.04)'});
+  var inf = el('input',{flex:'1',padding:'8px 0',border:'none',background:'transparent',color:'#333',fontSize:'15px',fontFamily:'Space Grotesk,sans-serif',outline:'none'});
+  inf.placeholder=t('inputPlaceholder'); inf.disabled=loading; inf.id='chat-input';
+  inf.onkeydown=function(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendMessage(inf.value);}};
+  ib.appendChild(inf);
+  var snd = el('button',{padding:'13px 26px',borderRadius:'100px',border:'none',background:loading?'#F0F0F0':ACCENT,color:loading?'#CCC':'#fff',fontSize:'14px',fontWeight:'700',cursor:loading?'default':'pointer',fontFamily:'Space Grotesk,sans-serif',transition:'opacity 200ms'}); snd.textContent=loading?'···':'↑'; snd.disabled=loading; snd.onclick=function(){sendMessage(inf.value);};
+  ib.appendChild(snd);
+  ii.appendChild(ib); iw.appendChild(ii); app.appendChild(iw);
+
+  setTimeout(function(){var b=document.getElementById('bottom');if(b)b.scrollIntoView({behavior:'smooth'});},50);
+  if(!loading){setTimeout(function(){var ci=document.getElementById('chat-input');if(ci)ci.focus();},50);}
+}
+
+function el(tag, style, attrs){
+  var e = document.createElement(tag);
+  if(style) Object.assign(e.style, style);
+  if(attrs)  Object.assign(e, attrs);
+  return e;
+}
+
+// ── Streaming ──────────────────────────────────────────────────────────────
+async function sendMessage(text){
+  if(!text||!text.trim()||loading) return;
+  var userMsg = text.trim();
+  var inp = document.getElementById('chat-input'); if(inp) inp.value='';
+  messages.push({role:'user', text:userMsg});
+  loading = true;
+  render(); // one clean render when message is sent
+
+  try {
+    var res = await fetch('/api/chat_stream',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:userMsg,user_id:'demo',session_id:sessionId,lang:lang})});
+    if(!res.ok||!res.body){messages.push({role:'agent',text:t('errorConnect')});loading=false;hideOverlay();render();return;}
+    var reader = res.body.getReader();
+    var decoder = new TextDecoder();
+    var buffer = '', agentText = '', hasBubble = false;
+
+    while(true){
+      var r = await reader.read(); if(r.done) break;
+      buffer += decoder.decode(r.value,{stream:true});
+      var lines = buffer.split('\n'); buffer = lines.pop() || '';
+      for(var i=0;i<lines.length;i++){
+        var line = lines[i]; if(!line.trim()) continue;
+        try{
+          var p = JSON.parse(line);
+
+          if(p.type==='progress'){
+            // Show/update overlay — DO NOT call render()
+            showOverlay();
+            onAgentProgress(p.agent || '');
+          }
+          else if(p.type==='text'){
+            agentText += p.content||'';
+            if(!hasBubble){messages.push({role:'agent',text:agentText});hasBubble=true;}
+            else messages[messages.length-1].text = agentText;
+            render(); // text update is fine — overlay is in body, not app
+          }
+          else if(p.type==='result'){
+            hideOverlay();
+            if(hasBubble) messages[messages.length-1].text = p.text;
+            else messages.push({role:'agent',text:p.text});
+            loading = false;
+            render();
+          }
+          else if(p.type==='dashboard'){
+            // Mark all done, hold briefly, then navigate — no render() needed
+            showOverlay();
+            markAllDone();
+            localStorage.setItem('mxlaunch-last-plan', p.tracking_id);
+            setTimeout(function(){ window.location.href = '/dashboard/' + p.tracking_id; }, 700);
+            return;
+          }
+          else if(p.type==='error'){
+            hideOverlay();
+            messages.push({role:'agent',text:'❌ '+(p.text||'Error')});
+            loading = false;
+            render();
+          }
+        } catch(e){}
+      }
+    }
+  } catch(e){
+    hideOverlay();
+    messages.push({role:'agent',text:t('errorConnect')});
+  }
+  loading = false;
+  hideOverlay();
+  render();
+}
+
+render();
+</script>
+</body>
+</html>

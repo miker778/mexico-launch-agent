@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mexico Business Launch Agent — NOSTRIS Tech</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700;800&family=Space+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --accent:#1A73E8; --accent-light:rgba(26,115,232,0.06); --accent-mid:rgba(26,115,232,0.12);
+  --bg:#FAFAFA; --surface:#FFFFFF;
+  --border:rgba(0,0,0,0.06); --border-vis:rgba(0,0,0,0.12);
+  --text:#202124; --text2:#5F6368; --text3:#9AA0A6;
+  --r:12px;
+  --font:'Space Grotesk',-apple-system,BlinkMacSystemFont,sans-serif;
+  --mono:'Space Mono',monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{font-family:var(--font);background:var(--bg);color:var(--text);line-height:1.6;}
+.wrap{max-width:900px;margin:0 auto;padding:0 24px;}
+
+/* NAV */
+nav{position:sticky;top:0;z-index:100;background:rgba(255,255,255,0.9);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-bottom:1px solid var(--border);}
+.nav-inner{display:flex;align-items:center;justify-content:space-between;padding:10px 24px;max-width:1100px;margin:0 auto;gap:16px;}
+.nav-logo{font-size:14px;font-weight:700;letter-spacing:-0.02em;white-space:nowrap;flex-shrink:0;}
+.nav-links{display:flex;align-items:center;gap:2px;flex:1;justify-content:center;}
+.nav-links a{font-size:12px;font-weight:600;color:var(--text2);text-decoration:none;padding:5px 10px;border-radius:8px;transition:all 150ms;white-space:nowrap;}
+.nav-links a:hover{background:var(--accent-light);color:var(--accent);}
+.nav-right{display:flex;align-items:center;gap:8px;flex-shrink:0;}
+.nav-right a.cta{font-size:12px;font-weight:700;color:#fff;background:var(--accent);text-decoration:none;padding:6px 14px;border-radius:100px;transition:opacity 150ms;}
+.nav-right a.cta:hover{opacity:0.9;}
+.lang-toggle{display:flex;gap:2px;background:rgba(0,0,0,0.04);border-radius:100px;padding:2px;}
+.lang-toggle button{padding:3px 10px;border:none;border-radius:100px;background:transparent;font-size:10px;font-weight:600;cursor:pointer;font-family:var(--mono);color:var(--text3);transition:all 200ms;}
+.lang-toggle button.active{background:var(--accent);color:#fff;}
+
+/* SECTIONS */
+section{padding:72px 0;border-bottom:1px solid var(--border);}
+section:first-of-type{padding-top:100px;}
+.section-label{font-size:10px;font-family:var(--mono);letter-spacing:0.1em;text-transform:uppercase;color:var(--accent);font-weight:700;margin-bottom:10px;}
+h2{font-size:28px;font-weight:800;letter-spacing:-0.03em;margin-bottom:8px;line-height:1.15;}
+h2 em{font-style:normal;color:var(--accent);}
+p.sub{font-size:15px;color:var(--text2);margin-bottom:32px;max-width:620px;line-height:1.55;}
+
+/* HERO */
+.hero{text-align:center;background:linear-gradient(180deg,#fff 0%,var(--accent-light) 100%);}
+.badge{display:inline-flex;align-items:center;gap:6px;padding:4px 14px;border-radius:100px;border:1px solid var(--border-vis);background:#fff;margin-bottom:20px;}
+.badge .dot{width:6px;height:6px;border-radius:50%;background:var(--accent);}
+.badge span{font-size:11px;font-family:var(--mono);color:var(--text2);letter-spacing:0.07em;text-transform:uppercase;}
+.hero h1{font-size:46px;font-weight:800;line-height:1.08;letter-spacing:-0.035em;margin-bottom:16px;}
+.hero .sub-hero{font-size:16px;color:var(--text2);max-width:540px;margin:0 auto 28px;line-height:1.55;}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:13px 28px;border-radius:100px;background:var(--accent);color:#fff;font-size:14px;font-weight:700;text-decoration:none;transition:opacity 200ms;}
+.btn:hover{opacity:0.9;}
+
+/* STATS */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;}
+.stat{background:#fff;border:1px solid var(--border);border-radius:var(--r);padding:20px;text-align:center;}
+.stat .n{font-size:30px;font-weight:800;color:var(--accent);font-family:var(--mono);}
+.stat .l{font-size:11px;color:var(--text3);font-family:var(--mono);text-transform:uppercase;letter-spacing:0.06em;margin-top:2px;}
+
+/* PERSONA CARDS */
+.persona-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;}
+.persona-card{background:#fff;border:1px solid var(--border);border-radius:var(--r);padding:20px;transition:border-color 200ms,box-shadow 200ms;cursor:default;}
+.persona-card:hover{border-color:var(--accent-mid);box-shadow:0 4px 20px rgba(26,115,232,0.06);}
+.persona-card .p-icon{font-size:28px;margin-bottom:10px;}
+.persona-card h4{font-size:14px;font-weight:700;margin-bottom:6px;line-height:1.3;}
+.persona-card p{font-size:12px;color:var(--text2);line-height:1.5;}
+.persona-card .p-path{margin-top:10px;font-size:11px;font-family:var(--mono);color:var(--accent);background:var(--accent-light);padding:4px 8px;border-radius:6px;display:inline-block;}
+
+/* AGENT TREE */
+.agent-tree{background:#fff;border:1px solid var(--border);border-radius:var(--r);padding:28px 24px;font-family:var(--mono);font-size:12px;line-height:1.9;overflow-x:auto;}
+.agent-tree .root{color:var(--accent);font-weight:700;font-size:13px;}
+.agent-tree .seq{color:#059669;}
+.agent-tree .par{color:#7C3AED;}
+.agent-tree .llm{color:var(--text);}
+.agent-tree .tool{color:#D97706;}
+.agent-tree .dim{color:var(--text3);}
+
+/* PIPELINE VISUAL */
+.pipeline{display:flex;align-items:flex-start;gap:0;overflow-x:auto;padding:4px 0;}
+.p-phase{background:#fff;border:1px solid var(--border);border-radius:var(--r);padding:16px;min-width:130px;flex-shrink:0;}
+.p-phase.par-phase{background:rgba(124,58,237,0.03);border-color:rgba(124,58,237,0.15);}
+.p-phase h5{font-size:10px;font-family:var(--mono);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:8px;}
+.p-phase h5.par-label{color:#7C3AED;}
+.p-phase h5.seq-label{color:#059669;}
+.p-agent{font-size:12px;font-weight:600;padding:5px 8px;border-radius:6px;margin-bottom:4px;display:flex;align-items:center;gap:6px;}
+.p-agent.llm-a{background:var(--accent-light);color:var(--accent);}
+.p-agent.tool-a{background:rgba(217,119,6,0.08);color:#D97706;}
+.p-arrow{align-self:center;font-size:18px;color:var(--text3);padding:0 10px;flex-shrink:0;margin-top:-12px;}
+
+/* TABLE */
+table{width:100%;border-collapse:collapse;font-size:13px;}
+th{padding:8px 12px;background:var(--accent-light);border-bottom:1px solid var(--border);font-size:11px;font-family:var(--mono);text-transform:uppercase;letter-spacing:0.04em;text-align:left;font-weight:600;color:var(--text2);}
+td{padding:8px 12px;border-bottom:1px solid var(--border);vertical-align:top;}
+tr:last-child td{border-bottom:none;}
+tr:hover td{background:rgba(0,0,0,0.01);}
+.table-wrap{background:#fff;border:1px solid var(--border);border-radius:var(--r);overflow-x:auto;margin-bottom:20px;}
+
+/* CODE BLOCK */
+.code-block{background:#0F1117;border-radius:var(--r);padding:20px 24px;overflow-x:auto;margin-bottom:16px;}
+.code-block pre{font-family:var(--mono);font-size:12px;line-height:1.7;color:#E2E8F0;}
+.code-block pre .kw{color:#93C5FD;}
+.code-block pre .fn{color:#86EFAC;}
+.code-block pre .st{color:#FCA5A5;}
+.code-block pre .cm{color:#64748B;}
+.code-block pre .hl{color:#FDE68A;}
+
+/* STEP LIST */
+.step-list{display:flex;flex-direction:column;gap:10px;}
+.step-item{background:#fff;border:1px solid var(--border);border-radius:var(--r);padding:16px 18px;display:flex;gap:14px;}
+.step-num{width:28px;height:28px;border-radius:50%;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;font-family:var(--mono);flex-shrink:0;margin-top:1px;}
+.step-body h4{font-size:14px;font-weight:700;margin-bottom:3px;}
+.step-body p{font-size:12px;color:var(--text2);line-height:1.5;}
+.step-body .meta{font-size:11px;font-family:var(--mono);color:var(--text3);margin-top:4px;}
+.step-body a.link-btn{display:inline-flex;align-items:center;gap:3px;margin-top:6px;padding:4px 10px;border-radius:100px;background:var(--accent-light);color:var(--accent);text-decoration:none;font-size:11px;font-weight:600;}
+
+/* CARDS */
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;}
+.card{background:#fff;border:1px solid var(--border);border-radius:var(--r);padding:20px;}
+.card h4{font-size:14px;font-weight:700;margin-bottom:6px;}
+.card p{font-size:12px;color:var(--text2);line-height:1.5;}
+
+/* WHY GRID */
+.why-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;}
+.why-card{background:#fff;border:1px solid var(--border);border-radius:var(--r);padding:20px;}
+.why-card .icon{font-size:22px;margin-bottom:8px;}
+.why-card h4{font-size:13px;font-weight:700;margin-bottom:4px;}
+.why-card p{font-size:12px;color:var(--text2);line-height:1.5;}
+
+/* CHIPS */
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;}
+.chip{background:#fff;border:1px solid var(--border);border-radius:100px;padding:6px 14px;font-size:12px;font-family:var(--mono);color:var(--text2);}
+.chip strong{color:var(--text);}
+
+/* BOTTOM CTA */
+.bottom-cta{text-align:center;padding:80px 0;border-bottom:none;}
+.bottom-cta h2{font-size:32px;margin-bottom:8px;}
+.bottom-cta p{font-size:15px;color:var(--text2);margin-bottom:24px;}
+
+footer{text-align:center;padding:20px 0;font-size:11px;color:var(--text3);font-family:var(--mono);border-top:1px solid var(--border);}
+.hidden{display:none;}
+
+@media(max-width:768px){
+  .nav-links{display:none;}
+  h2{font-size:22px;}
+  .hero h1{font-size:30px;}
+  .stats{grid-template-columns:repeat(2,1fr);}
+  .cards,.why-grid,.persona-grid{grid-template-columns:1fr;}
+  .pipeline{flex-direction:column;}
+  .p-arrow{transform:rotate(90deg);}
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-inner">
+    <div class="nav-logo">🇲🇽 Mexico Business Launch</div>
+    <div class="nav-links">
+      <a href="#personas" data-en="Who it's for" data-es="Para quién">Who it's for</a>
+      <a href="#how-it-works" data-en="How it works" data-es="Cómo funciona">How it works</a>
+      <a href="#architecture" data-en="Architecture" data-es="Arquitectura">Architecture</a>
+      <a href="#tech-spec" data-en="Tech Spec" data-es="Spec Técnico">Tech Spec</a>
+      <a href="#guide" data-en="Legal Guide" data-es="Guía Legal">Legal Guide</a>
+    </div>
+    <div class="nav-right">
+      <a href="/chat" class="cta" data-en="Try Mariana →" data-es="Probar Mariana →">Try Mariana →</a>
+      <div class="lang-toggle">
+        <button id="lang-en" class="active" onclick="setLang('en')">EN</button>
+        <button id="lang-es" onclick="setLang('es')">ES</button>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="top">
+  <div class="wrap">
+    <div class="badge"><span class="dot"></span><span>Google ADK 2.0 · Gemini 3.5 Flash · Vertex AI · Cloud Run</span></div>
+    <h1 data-en="Your Mexico legal roadmap<br>in <em>minutes</em>. Formal in <em>days</em>." data-es="Tu hoja de ruta legal<br>en <em>minutos</em>. Formal en <em>días</em>.">Your Mexico legal roadmap<br>in <em>minutes</em>. Formal in <em>days</em>.</h1>
+    <p class="sub-hero" data-en="9 AI agents research your exact situation live — IMPI trademark, municipal permits, NAFIN funding, current SAT rules — and deliver your personalized checklist. The government appointments take days. Your plan takes minutes." data-es="9 agentes de IA investigan tu situación exacta en tiempo real — IMPI, permisos municipales, fondeo NAFIN, reglas SAT — y entregan tu checklist personalizado. Los trámites toman días. Tu plan toma minutos.">9 AI agents research your exact situation live — IMPI trademark, municipal permits, NAFIN funding, current SAT rules — and deliver your personalized checklist. The government appointments take days. Your plan takes minutes.</p>
+    <a href="/chat" class="btn"><span data-en="🇲🇽 Talk to Mariana →" data-es="🇲🇽 Habla con Mariana →">🇲🇽 Talk to Mariana →</span></a>
+    <div style="margin-top:20px">
+      <p style="font-size:12px;color:#CCC;margin-bottom:10px;font-family:var(--mono)">— or resume your plan —</p>
+      <div id="last-plan-wrap" style="display:none;margin-bottom:10px">
+        <a id="last-plan-link" href="#" style="display:inline-flex;align-items:center;gap:6px;padding:7px 16px;border-radius:100px;border:1.5px solid var(--border-vis);background:#fff;color:var(--accent);text-decoration:none;font-size:12px;font-weight:600;font-family:var(--mono)">📋 <span id="last-plan-label">My plan</span></a>
+      </div>
+      <div style="display:inline-flex;border-radius:100px;border:1px solid var(--border-vis);background:#fff;overflow:hidden;max-width:360px;width:100%">
+        <input id="plan-id-input" type="text" placeholder="launch-xxxxxxxx" style="flex:1;padding:8px 16px;border:none;background:transparent;font-size:12px;font-family:var(--mono);color:var(--text);outline:none;min-width:0">
+        <button onclick="goToPlan()" style="padding:8px 14px;border:none;background:var(--accent);color:#fff;font-size:13px;font-weight:700;cursor:pointer;font-family:var(--mono)">→</button>
+      </div>
+    </div>
+  </div>
+</section>
+<script>
+(function(){
+  var last=localStorage.getItem('mxlaunch-last-plan');
+  if(last){var w=document.getElementById('last-plan-wrap'),l=document.getElementById('last-plan-link'),lb=document.getElementById('last-plan-label');if(w&&l&&lb){w.style.display='block';l.href='/dashboard/'+last;lb.textContent='My plan: '+last.toUpperCase();}}
+  window.goToPlan=function(){var v=document.getElementById('plan-id-input').value.trim().toLowerCase();if(v)window.location.href='/dashboard/'+v;};
+  document.getElementById('plan-id-input').addEventListener('keydown',function(e){if(e.key==='Enter')window.goToPlan();});
+})();
+</script>
+
+<!-- THE PROBLEM -->
+<section>
+  <div class="wrap">
+    <div class="section-label">The Problem</div>
+    <h2 data-en="55% of Mexico's workforce is informal" data-es="El 55% de la fuerza laboral en México es informal">55% of Mexico's workforce is informal</h2>
+    <p class="sub" data-en="Founders, freelancers, and digital workers waste weeks navigating 6+ government agencies across 12+ separate steps — with no clear guidance on what they need, how much it costs, or what order to do it in." data-es="Emprendedores, freelancers y trabajadores digitales pierden semanas navegando 6+ dependencias en 12+ trámites — sin guía clara de qué necesitan, cuánto cuesta, o en qué orden hacerlo.">Founders, freelancers, and digital workers waste weeks navigating 6+ government agencies across 12+ separate steps — with no clear guidance on what they need, how much it costs, or what order to do it in.</p>
+    <div class="stats">
+      <div class="stat"><div class="n">55%</div><div class="l" data-en="Informality rate" data-es="Tasa de informalidad">Informality rate</div></div>
+      <div class="stat"><div class="n">12+</div><div class="l" data-en="Avg. steps" data-es="Trámites promedio">Avg. steps</div></div>
+      <div class="stat"><div class="n">6</div><div class="l" data-en="Gov agencies" data-es="Dependencias gov.">Gov agencies</div></div>
+      <div class="stat"><div class="n">14–30</div><div class="l" data-en="Days to formalize" data-es="Días para formalizarse">Days to formalize</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- WHO IT'S FOR -->
+<section id="personas">
+  <div class="wrap">
+    <div class="section-label">Who It's For</div>
+    <h2 data-en="One agent, four paths" data-es="Un agente, cuatro caminos">One agent, four paths</h2>
+    <p class="sub" data-en="Mariana detects your profile from the conversation and routes you to the right legal path — no forms, no guessing." data-es="Mariana detecta tu perfil desde la conversación y te lleva al camino legal correcto — sin formularios, sin suposiciones.">Mariana detects your profile from the conversation and routes you to the right legal path — no forms, no guessing.</p>
+    <div class="persona-grid">
+      <div class="persona-card">
+        <div class="p-icon">🧾</div>
+        <h4 data-en="Informal worker → RESICO" data-es="Trabajador informal → RESICO">Informal worker → RESICO</h4>
+        <p data-en="Already selling or working without invoicing. Wants to get legal fast — no company formation needed." data-es="Ya vende o trabaja sin facturar. Quiere legalizarse rápido — sin necesidad de crear una empresa.">Already selling or working without invoicing. Wants to get legal fast — no company formation needed.</p>
+        <span class="p-path">e.firma → RFC → RESICO → PAC</span>
+      </div>
+      <div class="persona-card">
+        <div class="p-icon">🏢</div>
+        <h4 data-en="New business owner" data-es="Nuevo empresario">New business owner</h4>
+        <p data-en="Starting a business from scratch. Needs entity selection, full registration, municipal permits, and trademark." data-es="Abriendo negocio desde cero. Necesita selección de entidad, registro completo, permisos municipales y marca.">Starting a business from scratch. Needs entity selection, full registration, municipal permits, and trademark.</p>
+        <span class="p-path">SAS / SRL / SA path</span>
+      </div>
+      <div class="persona-card">
+        <div class="p-icon">🌍</div>
+        <h4 data-en="Foreigner / digital nomad" data-es="Extranjero / nómada digital">Foreigner / digital nomad</h4>
+        <p data-en="Not Mexican. Living in Mexico or planning to. Wants to work legally — visa path, CURP, RFC for foreigners, or SAS." data-es="No es mexicano. Vive o quiere vivir en México. Quiere trabajar legalmente — visa, CURP, RFC extranjero, o SAS.">Not Mexican. Living in Mexico or planning to. Wants to work legally — visa path, CURP, RFC for foreigners, or SAS.</p>
+        <span class="p-path">INM → CURP → RFC → SAS</span>
+      </div>
+      <div class="persona-card">
+        <div class="p-icon">💻</div>
+        <h4 data-en="Digital seller / remote worker" data-es="Vendedor digital / trabajo remoto">Digital seller / remote worker</h4>
+        <p data-en="Earns via Amazon, Etsy, Fiverr, Stripe, or Deel. Receives payments from abroad and needs to declare foreign income to SAT." data-es="Gana vía Amazon, Etsy, Fiverr, Stripe o Deel. Recibe pagos del extranjero y necesita declarar ingresos al SAT.">Earns via Amazon, Etsy, Fiverr, Stripe, or Deel. Receives payments from abroad and needs to declare foreign income to SAT.</p>
+        <span class="p-path">Plataformas digitales → RESICO</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- WHY FORMALIZE -->
+<section>
+  <div class="wrap">
+    <div class="section-label" data-en="Why It Matters" data-es="Por Qué Importa">Why It Matters</div>
+    <h2 data-en="Formalization unlocks everything" data-es="La formalización lo desbloquea todo">Formalization unlocks everything</h2>
+    <p class="sub" data-en="Going formal isn't just about paying taxes. It unlocks credit, contracts, and legal protection." data-es="Formalizarse no es solo pagar impuestos. Desbloquea crédito, contratos y protección legal.">Going formal isn't just about paying taxes. It unlocks credit, contracts, and legal protection.</p>
+    <div class="why-grid">
+      <div class="why-card"><div class="icon">🛡️</div><h4 data-en="Asset protection" data-es="Protección de patrimonio">Asset protection</h4><p data-en="SAS, SRL, or SA keeps personal assets (house, car, savings) legally separate from business debts." data-es="SAS, SRL o SA mantiene tu patrimonio personal separado de las deudas del negocio.">SAS, SRL, or SA keeps personal assets legally separate from business debts.</p></div>
+      <div class="why-card"><div class="icon">💳</div><h4 data-en="Access to credit" data-es="Acceso a crédito">Access to credit</h4><p data-en="Banks and NAFIN require RFC and declared income. Preferential SME rates only for formal businesses." data-es="Bancos y NAFIN requieren RFC e ingresos declarados. Tasas preferenciales solo para empresas formales.">Banks and NAFIN require RFC and declared income. Preferential SME rates only for formal businesses.</p></div>
+      <div class="why-card"><div class="icon">🏛️</div><h4 data-en="Government contracts" data-es="Contratos de gobierno">Government contracts</h4><p data-en="Mexico's government is the country's largest buyer. RFC + tax compliance required for any public tender." data-es="El gobierno es el comprador más grande del país. RFC + opinión de cumplimiento para cualquier licitación.">Mexico's government is the country's largest buyer. RFC + tax compliance required.</p></div>
+      <div class="why-card"><div class="icon">🏷️</div><h4 data-en="Trademark protection" data-es="Protección de marca">Trademark protection</h4><p data-en="Only formal entities can register and defend a brand at IMPI. If you don't, someone else will." data-es="Solo empresas formales pueden registrar y defender una marca ante IMPI. Si no lo haces tú, alguien más lo hará.">Only formal entities can register and defend a brand at IMPI.</p></div>
+      <div class="why-card"><div class="icon">📄</div><h4 data-en="Issue invoices (CFDI)" data-es="Emitir facturas (CFDI)">Issue invoices (CFDI)</h4><p data-en="Medium and large companies only work with CFDI-issuing suppliers. Without invoicing, you lose the entire B2B market." data-es="Empresas medianas y grandes solo trabajan con proveedores que emiten CFDI. Sin facturas, pierdes el mercado B2B.">Without invoices you lose the entire B2B market.</p></div>
+      <div class="why-card"><div class="icon">🧘</div><h4 data-en="Peace of mind" data-es="Dormir tranquilo">Peace of mind</h4><p data-en="No SAT audits, IMSS fines, or municipal closures. An SAT fine for not issuing CFDI starts at $15,000 MXN." data-es="Sin auditorías del SAT, multas del IMSS, ni clausuras. Multa por no facturar desde $15,000 MXN.">No audits, fines, or closures. SAT fine for not invoicing starts at $15,000 MXN.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section id="how-it-works">
+  <div class="wrap">
+    <div class="section-label">How It Works</div>
+    <h2 data-en="From conversation to dashboard in ~60 seconds" data-es="De conversación a dashboard en ~60 segundos">From conversation to dashboard in ~60 seconds</h2>
+    <p class="sub" data-en="Mariana talks to you, detects your profile, then triggers a parallel 9-agent pipeline that researches your specific situation live before building your plan." data-es="Mariana conversa contigo, detecta tu perfil, y activa un pipeline paralelo de 9 agentes que investigan tu situación en vivo antes de construir tu plan.">Mariana talks to you, detects your profile, then triggers a parallel 9-agent pipeline that researches your specific situation live before building your plan.</p>
+    <div class="pipeline" style="margin-bottom:20px">
+      <div class="p-phase">
+        <h5 class="seq-label">You</h5>
+        <div class="p-agent llm-a">💬 Mariana</div>
+        <div style="font-size:11px;color:var(--text3);margin-top:4px">LlmAgent · Conversational</div>
+      </div>
+      <div class="p-arrow">→</div>
+      <div class="p-phase par-phase" style="min-width:200px">
+        <h5 class="par-label">⚡ Parallel — 5 agents at once</h5>
+        <div class="p-agent llm-a">🔍 Researcher</div>
+        <div class="p-agent llm-a">™ Trademark Searcher</div>
+        <div class="p-agent tool-a">🌐 Domain Checker</div>
+        <div class="p-agent llm-a">📍 Market Agent</div>
+        <div class="p-agent llm-a">💰 Funding Agent</div>
+        <div class="p-agent llm-a">🏦 SAT Agent</div>
+        <div style="font-size:11px;color:#7C3AED;margin-top:4px">ParallelAgent + SequentialAgent (brand)</div>
+      </div>
+      <div class="p-arrow">→</div>
+      <div class="p-phase">
+        <h5 class="seq-label">Validate</h5>
+        <div class="p-agent llm-a">✅ Validator</div>
+        <div style="font-size:11px;color:var(--text3);margin-top:4px">output_schema</div>
+      </div>
+      <div class="p-arrow">→</div>
+      <div class="p-phase">
+        <h5 class="seq-label">Build</h5>
+        <div class="p-agent tool-a">📝 Doc Builder</div>
+        <div style="font-size:11px;color:var(--text3);margin-top:4px">3 tools + GCS save</div>
+      </div>
+      <div class="p-arrow">→</div>
+      <div class="p-phase">
+        <h5 class="seq-label">Output</h5>
+        <div class="p-agent llm-a">📋 Dashboard</div>
+        <div style="font-size:11px;color:var(--text3);margin-top:4px">Persistent · GCS</div>
+      </div>
+    </div>
+    <div class="cards">
+      <div class="card"><h4 data-en="1. Mariana converses" data-es="1. Mariana conversa">1. Mariana converses</h4><p data-en="The root LlmAgent identifies your profile (informal worker, foreigner, digital seller, or business owner) through natural conversation. One question at a time, no forms." data-es="El LlmAgent raíz identifica tu perfil (informal, extranjero, vendedor digital, o empresario) mediante conversación natural. Una pregunta a la vez, sin formularios.">The root LlmAgent identifies your profile through natural conversation. One question at a time.</p></div>
+      <div class="card"><h4 data-en="2. 5 agents run in parallel" data-es="2. 5 agentes corren en paralelo">2. 5 agents run in parallel</h4><p data-en="A ParallelAgent fires: Researcher (legal structure), Trademark Searcher + Domain Checker (brand availability), Market Agent (municipal permits + competition), Funding Agent (NAFIN/INADEM programs), SAT Agent (current rules). All use live google_search." data-es="Un ParallelAgent dispara: Researcher, Trademark + Domain, Market, Funding y SAT — todos usando google_search en vivo.">A ParallelAgent fires all 5 intel agents simultaneously — all using live google_search.</p></div>
+      <div class="card"><h4 data-en="3. Persistent dashboard" data-es="3. Dashboard persistente">3. Dashboard persistente</h4><p data-en="The Doc Builder saves the structured plan to Google Cloud Storage. The dashboard loads from GCS on any Cloud Run instance — no ephemeral storage issues. Track ID is your permanent link." data-es="El Doc Builder guarda el plan estructurado en Google Cloud Storage. El dashboard carga desde GCS en cualquier instancia Cloud Run. Tu tracking ID es tu enlace permanente.">Doc Builder saves to GCS. Dashboard loads from any Cloud Run instance via tracking ID.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ARCHITECTURE -->
+<section id="architecture">
+  <div class="wrap">
+    <div class="section-label">Architecture</div>
+    <h2 data-en="Full agent tree" data-es="Árbol completo de agentes">Full agent tree</h2>
+    <p class="sub" data-en="9 LLM agents, 3 orchestration layers. Each agent has a specific responsibility, model instance, and tool set." data-es="9 agentes LLM, 3 capas de orquestación. Cada agente tiene una responsabilidad específica, instancia de modelo y set de herramientas.">9 LLM agents, 3 orchestration layers. Each agent has a specific responsibility and tool set.</p>
+    <div class="agent-tree">
+<pre>
+<span class="root">mexico_launch_agent</span>  <span class="dim">(LlmAgent — root orchestrator)</span>
+  <span class="dim">tools: [google_search]</span>
+  │
+  └─ <span class="seq">launch_pipeline</span>  <span class="dim">(SequentialAgent)</span>
+       │
+       ├─ <span class="par">intel_phase</span>  <span class="dim">(ParallelAgent — all 5 fire simultaneously)</span>
+       │    │
+       │    ├─ <span class="llm">researcher</span>  <span class="dim">(Agent)</span>
+       │    │    <span class="tool">tools: [recommend_entity_type, build_document_checklist, google_search]</span>
+       │    │
+       │    ├─ <span class="seq">brand_agent</span>  <span class="dim">(SequentialAgent — nested pipeline)</span>
+       │    │    ├─ <span class="llm">trademark_searcher</span>  <span class="dim">(Agent)</span>
+       │    │    │    <span class="tool">tools: [google_search]</span>  <span class="dim">→ IMPI conflict search</span>
+       │    │    └─ <span class="llm">domain_checker</span>  <span class="dim">(Agent)</span>
+       │    │         <span class="tool">tools: [google_search]</span>  <span class="dim">→ .mx / .com.mx availability</span>
+       │    │
+       │    ├─ <span class="llm">market_agent</span>  <span class="dim">(Agent)</span>
+       │    │    <span class="tool">tools: [google_search]</span>  <span class="dim">→ municipal permits + competition</span>
+       │    │
+       │    ├─ <span class="llm">funding_agent</span>  <span class="dim">(Agent)</span>
+       │    │    <span class="tool">tools: [google_search]</span>  <span class="dim">→ NAFIN / INADEM / state grants</span>
+       │    │
+       │    └─ <span class="llm">sat_agent</span>  <span class="dim">(Agent)</span>
+       │         <span class="tool">tools: [google_search]</span>  <span class="dim">→ current SAT rules + RESICO eligibility</span>
+       │
+       ├─ <span class="llm">validator</span>  <span class="dim">(Agent — output_schema: ValidationResult)</span>
+       │    <span class="dim">Pydantic schema enforces structured pass/fail response</span>
+       │
+       └─ <span class="llm">doc_builder</span>  <span class="dim">(Agent)</span>
+            <span class="tool">tools: [estimate_timeline, estimate_costs, save_launch_plan]</span>
+            <span class="dim">Saves to local disk + GCS bucket: mexico-launch-plans</span>
+</pre>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:20px">
+      <div class="card"><h4>LlmAgent</h4><p data-en="Full conversational loop with tools, sub-agents, and transfer_to_agent. Root orchestrator that drives the user conversation." data-es="Bucle conversacional completo con herramientas, sub-agentes y transfer_to_agent. Orquestador raíz que maneja la conversación.">Full conversational loop with tools, sub-agents, and transfer_to_agent. Root orchestrator.</p></div>
+      <div class="card"><h4>ParallelAgent</h4><p data-en="Fires all sub-agents concurrently. Wall-clock time = slowest agent, not sum of all. Used for the 5-agent intel phase." data-es="Ejecuta todos los sub-agentes de forma concurrente. Tiempo de reloj = agente más lento, no suma de todos.">Fires all sub-agents concurrently. Wall-clock = slowest agent. Used for the 5-agent intel phase.</p></div>
+      <div class="card"><h4>SequentialAgent</h4><p data-en="Runs sub-agents in order, each seeing previous outputs. Used for launch_pipeline and brand_agent (trademark → domain)." data-es="Ejecuta sub-agentes en orden, cada uno ve los outputs anteriores. Usado para launch_pipeline y brand_agent.">Runs sub-agents in order, each seeing previous outputs. Used at two nesting levels.</p></div>
+      <div class="card"><h4>output_schema</h4><p data-en="Validator uses a Pydantic model to enforce structured output. ADK retries if the model doesn't produce valid JSON matching the schema." data-es="El Validator usa un modelo Pydantic para forzar output estructurado. ADK reintenta si el modelo no produce JSON válido.">Validator uses Pydantic output_schema. ADK enforces structured JSON at the tool-call layer.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- TECH SPEC -->
+<section id="tech-spec">
+  <div class="wrap">
+    <div class="section-label">Tech Spec</div>
+    <h2 data-en="Technical specification" data-es="Especificación técnica">Technical specification</h2>
+    <p class="sub" data-en="Built on Google's full AI stack. Every component is production-grade and deployed on Cloud Run." data-es="Construido sobre el stack completo de Google AI. Cada componente es de nivel productivo y desplegado en Cloud Run.">Built on Google's full AI stack. Every component is production-grade and deployed on Cloud Run.</p>
+
+    <h3 style="font-size:16px;font-weight:700;margin-bottom:12px;margin-top:0" data-en="Stack" data-es="Stack">Stack</h3>
+    <div class="table-wrap">
+    <table>
+      <tr><th>Component</th><th>Technology</th><th>Version</th><th data-en="Role" data-es="Rol">Role</th></tr>
+      <tr><td><strong>Agent Framework</strong></td><td>Google Agent Development Kit (ADK)</td><td style="font-family:var(--mono)">2.0.0</td><td data-en="LlmAgent, ParallelAgent, SequentialAgent, Agent, output_schema" data-es="LlmAgent, ParallelAgent, SequentialAgent, Agent, output_schema">LlmAgent, ParallelAgent, SequentialAgent, output_schema</td></tr>
+      <tr><td><strong>Model</strong></td><td>Gemini 3.5 Flash</td><td style="font-family:var(--mono)">gemini-3.5-flash</td><td data-en="All 9 agents — shared model, per-agent system prompts" data-es="Los 9 agentes — modelo compartido, prompts de sistema por agente">All 9 agents — shared model, per-agent system prompts</td></tr>
+      <tr><td><strong>Model Platform</strong></td><td>Google Vertex AI</td><td style="font-family:var(--mono)">GOOGLE_GENAI_USE_VERTEXAI=true</td><td data-en="Managed model serving — no API key, uses service account" data-es="Serving de modelo gestionado — sin API key, usa service account">Managed model serving via service account</td></tr>
+      <tr><td><strong>Grounding</strong></td><td>ADK google_search tool</td><td style="font-family:var(--mono)">built-in</td><td data-en="Live web search for 6 agents — IMPI, SAT, NAFIN, market, domain" data-es="Búsqueda web en vivo para 6 agentes — IMPI, SAT, NAFIN, mercado, dominio">Live web search for 6 agents — IMPI, SAT, NAFIN, market, domain</td></tr>
+      <tr><td><strong>API</strong></td><td>FastAPI + uvicorn</td><td style="font-family:var(--mono)">0.115</td><td data-en="NDJSON streaming endpoint — event-driven SSE" data-es="Endpoint de streaming NDJSON — SSE orientado a eventos">NDJSON streaming — event-driven SSE</td></tr>
+      <tr><td><strong>Persistence</strong></td><td>Google Cloud Storage</td><td style="font-family:var(--mono)">mexico-launch-plans</td><td data-en="Cross-instance plan storage — survives Cloud Run instance recycling" data-es="Almacenamiento de planes entre instancias — sobrevive reciclaje de Cloud Run">Cross-instance plan storage</td></tr>
+      <tr><td><strong>Deployment</strong></td><td>Google Cloud Run</td><td style="font-family:var(--mono)">us-central1</td><td data-en="Serverless, auto-scales to zero — no idle cost" data-es="Serverless, auto-escala a cero — sin costo idle">Serverless, scales to zero</td></tr>
+      <tr><td><strong>Sessions</strong></td><td>ADK InMemorySessionService</td><td style="font-family:var(--mono)">built-in</td><td data-en="Per-user conversation history within a Cloud Run instance" data-es="Historial de conversación por usuario dentro de una instancia Cloud Run">Per-user conversation history within instance</td></tr>
+    </table>
+    </div>
+
+    <h3 style="font-size:16px;font-weight:700;margin-bottom:12px;margin-top:32px" data-en="Stream API" data-es="API de Stream">Stream API</h3>
+    <div class="code-block">
+      <pre><span class="cm"># POST /api/chat_stream</span>
+<span class="cm"># Response: application/x-ndjson — one JSON object per line</span>
+
+<span class="kw">{</span><span class="st">"type"</span>: <span class="st">"progress"</span>, <span class="st">"agent"</span>: <span class="st">"researcher"</span>, <span class="st">"text"</span>: <span class="st">"Analizando estructura legal..."</span><span class="kw">}</span>
+<span class="kw">{</span><span class="st">"type"</span>: <span class="st">"progress"</span>, <span class="st">"agent"</span>: <span class="st">"trademark_searcher"</span>, <span class="st">"text"</span>: <span class="st">"Buscando marca en IMPI..."</span><span class="kw">}</span>
+<span class="kw">{</span><span class="st">"type"</span>: <span class="st">"progress"</span>, <span class="st">"agent"</span>: <span class="st">"funding_agent"</span>, <span class="st">"text"</span>: <span class="st">"Buscando programas de financiamiento..."</span><span class="kw">}</span>
+<span class="kw">{</span><span class="st">"type"</span>: <span class="st">"text"</span>, <span class="st">"content"</span>: <span class="st">"Tu plan está listo..."</span><span class="kw">}</span>
+<span class="kw">{</span><span class="st">"type"</span>: <span class="st">"dashboard"</span>, <span class="st">"tracking_id"</span>: <span class="st">"launch-a1b2c3d4"</span><span class="kw">}</span></pre>
+    </div>
+
+    <h3 style="font-size:16px;font-weight:700;margin-bottom:12px;margin-top:32px" data-en="Key ADK patterns used" data-es="Patrones ADK clave utilizados">Key ADK patterns used</h3>
+    <div class="code-block">
+      <pre><span class="cm"># 1. Parallel intel phase — 5 agents fire simultaneously</span>
+<span class="fn">intel_phase</span> = <span class="hl">ParallelAgent</span>(
+    name=<span class="st">"intel_phase"</span>,
+    sub_agents=[researcher, brand_agent, market_agent, funding_agent, sat_agent],
+)
+
+<span class="cm"># 2. brand_agent is itself a SequentialAgent (nested pipeline)</span>
+<span class="fn">brand_agent</span> = <span class="hl">SequentialAgent</span>(
+    name=<span class="st">"brand_agent"</span>,
+    sub_agents=[trademark_searcher, domain_checker],  <span class="cm"># domain sees trademark output</span>
+)
+
+<span class="cm"># 3. Validator uses Pydantic output_schema — ADK enforces JSON</span>
+<span class="kw">class</span> <span class="fn">ValidationResult</span>(BaseModel):
+    status: Literal[<span class="st">"complete"</span>, <span class="st">"incomplete"</span>]
+    missing: list[str]
+    summary: str
+
+<span class="cm"># 4. Full pipeline</span>
+<span class="fn">launch_pipeline</span> = <span class="hl">SequentialAgent</span>(
+    sub_agents=[intel_phase, validator, doc_builder]
+)</pre>
+    </div>
+
+    <h3 style="font-size:16px;font-weight:700;margin-bottom:12px;margin-top:32px" data-en="Data flow — what each agent produces" data-es="Flujo de datos — qué produce cada agente">Data flow — what each agent produces</h3>
+    <div class="table-wrap">
+    <table>
+      <tr><th>Agent</th><th data-en="Input (from conversation)" data-es="Input (de la conversación)">Input</th><th data-en="Output" data-es="Output">Output</th><th data-en="Saved to dashboard" data-es="Guardado en dashboard">Saved to dashboard</th></tr>
+      <tr><td><strong>researcher</strong></td><td data-en="business type, location, revenue, employees" data-es="tipo negocio, ubicación, ingresos, empleados">business type, location, revenue, employees</td><td data-en="entity_type recommendation + checklist" data-es="recomendación entity_type + checklist">entity recommendation + checklist</td><td>✅ entity_type, checklist</td></tr>
+      <tr><td><strong>trademark_searcher</strong></td><td data-en="brand name from conversation" data-es="nombre de marca de la conversación">brand name from conversation</td><td data-en="conflict_level, conflicting_marks, IMPI class" data-es="conflict_level, marcas en conflicto, clase IMPI">conflict_level, conflicting_marks</td><td>✅ brand.conflict_level</td></tr>
+      <tr><td><strong>domain_checker</strong></td><td data-en="brand name (from trademark_searcher output)" data-es="nombre marca (del output de trademark_searcher)">brand name (sees trademark output)</td><td data-en=".mx / .com.mx signal, online presence" data-es="señal .mx / .com.mx, presencia online">.mx signal, online presence</td><td>✅ brand.findings</td></tr>
+      <tr><td><strong>market_agent</strong></td><td data-en="city, business type" data-es="ciudad, tipo de negocio">city, business type</td><td data-en="municipal license requirements, special permits" data-es="requisitos licencia municipal, permisos especiales">municipal requirements, special permits</td><td>✅ market.notes</td></tr>
+      <tr><td><strong>funding_agent</strong></td><td data-en="state, sector, revenue scale" data-es="estado, sector, escala de ingresos">state, sector, revenue scale</td><td data-en="NAFIN/INADEM programs, best fit, next step" data-es="programas NAFIN/INADEM, mejor opción, siguiente paso">NAFIN/INADEM programs, next step</td><td>✅ funding.notes</td></tr>
+      <tr><td><strong>sat_agent</strong></td><td data-en="entity type, revenue, sector" data-es="tipo entidad, ingresos, sector">entity type, revenue, sector</td><td data-en="current RESICO eligibility, recent SAT changes" data-es="elegibilidad RESICO actual, cambios recientes SAT">RESICO eligibility, SAT changes</td><td>✅ sat.notes</td></tr>
+      <tr><td><strong>validator</strong></td><td data-en="all previous agent outputs" data-es="todos los outputs anteriores">all previous outputs</td><td data-en="status: complete/incomplete, missing list" data-es="status: complete/incomplete, lista de faltantes">structured ValidationResult</td><td>—</td></tr>
+      <tr><td><strong>doc_builder</strong></td><td data-en="all previous outputs + 3 tool calls" data-es="todos los outputs anteriores + 3 llamadas a herramientas">all outputs + 3 tool calls</td><td data-en="complete plan JSON saved to GCS" data-es="plan JSON completo guardado en GCS">complete plan → GCS</td><td>✅ everything</td></tr>
+    </table>
+    </div>
+
+    <div class="chips">
+      <div class="chip"><strong>google-adk</strong> 2.0.0</div>
+      <div class="chip"><strong>Gemini</strong> 3.5 Flash (gemini-3.5-flash)</div>
+      <div class="chip"><strong>Vertex AI</strong> us-central1</div>
+      <div class="chip"><strong>Cloud Run</strong> revision 00010</div>
+      <div class="chip"><strong>GCS bucket</strong> mexico-launch-plans</div>
+      <div class="chip"><strong>FastAPI</strong> 0.115 + uvicorn</div>
+      <div class="chip"><strong>Python</strong> 3.12-slim</div>
+      <div class="chip"><strong>Agents</strong> 9 LLM + 3 orchestration</div>
+      <div class="chip"><strong>google_search</strong> 6 agents grounded</div>
+    </div>
+  </div>
+</section>
+
+<!-- LEGAL GUIDE -->
+<section id="guide">
+  <div class="wrap">
+    <div class="section-label">Legal Guide</div>
+    <h2 data-en="Entity types" data-es="Tipos de entidad">Entity types</h2>
+    <p class="sub" data-en="Mexico offers 7 paths depending on your situation. Mariana picks the right one for you." data-es="México ofrece 7 caminos según tu situación. Mariana elige el correcto para ti.">Mexico offers 7 paths depending on your situation. Mariana picks the right one for you.</p>
+    <div class="table-wrap">
+    <table>
+      <tr><th data-en="Path" data-es="Camino">Path</th><th data-en="For who" data-es="Para quién">For who</th><th data-en="Cost" data-es="Costo">Cost</th><th data-en="Time" data-es="Tiempo">Time</th><th data-en="Tax" data-es="ISR">Tax</th></tr>
+      <tr style="background:rgba(34,197,94,0.04)"><td><strong>RESICO rápido</strong></td><td data-en="Informal workers, freelancers, gig workers" data-es="Trabajadores informales, freelancers, gig workers">Informal workers, freelancers</td><td>$0</td><td data-en="2–6 weeks" data-es="2–6 semanas">2–6 weeks</td><td style="color:#059669;font-weight:600">1–2.5%</td></tr>
+      <tr style="background:var(--accent-light)"><td><strong>SAS</strong> <span style="font-size:10px;background:var(--accent);color:#fff;padding:1px 6px;border-radius:100px;font-weight:700">★</span></td><td data-en="New business owners, startups under $5M/year" data-es="Nuevos empresarios, startups bajo $5M/año">New business owners, startups &lt;$5M/year</td><td>$0</td><td>24 hours</td><td style="color:var(--accent);font-weight:600">~2%</td></tr>
+      <tr><td><strong>Persona Física</strong></td><td data-en="Sole proprietors under $3.5M/year" data-es="Personas físicas con actividad bajo $3.5M/año">Sole proprietors &lt;$3.5M/year</td><td>$0</td><td>1 day</td><td style="color:var(--accent);font-weight:600">1–2.5%</td></tr>
+      <tr style="background:rgba(124,58,237,0.03)"><td><strong>Extranjero / SAS</strong></td><td data-en="Foreigners with CURP — can form SAS or work as persona física" data-es="Extranjeros con CURP — pueden formar SAS o trabajar como persona física">Foreigners with CURP</td><td data-en="$0–$8K MXN (INM fees)" data-es="$0–$8K MXN (derechos INM)">$0–$8K MXN</td><td data-en="4–12 weeks (INM blocker)" data-es="4–12 semanas (bloqueado por INM)">4–12 weeks</td><td>1–2.5%</td></tr>
+      <tr style="background:rgba(217,119,6,0.03)"><td><strong>Vendedor Digital</strong></td><td data-en="Amazon, Etsy, Fiverr, remote workers receiving foreign income" data-es="Amazon, Etsy, Fiverr, trabajadores remotos con ingresos del extranjero">Amazon, Etsy, Fiverr, remote workers</td><td>$0</td><td data-en="2–6 weeks" data-es="2–6 semanas">2–6 weeks</td><td style="color:var(--accent);font-weight:600">1–2.5%</td></tr>
+      <tr><td><strong>SRL</strong></td><td data-en="Multi-partner businesses, family SMEs" data-es="Negocios con varios socios, PyMEs familiares">Multi-partner businesses, family SMEs</td><td>$15K–$35K</td><td data-en="2–6 weeks" data-es="2–6 semanas">2–6 weeks</td><td>30%</td></tr>
+      <tr><td><strong>SA</strong></td><td data-en="Investment-ready startups, scale-ups" data-es="Startups que buscan inversión, scale-ups">Investment-ready startups, scale-ups</td><td>$20K–$50K+</td><td data-en="2–8 weeks" data-es="2–8 semanas">2–8 weeks</td><td>30%</td></tr>
+    </table>
+    </div>
+
+    <h3 style="font-size:16px;font-weight:700;margin:32px 0 12px" data-en="Key government portals" data-es="Portales de gobierno clave">Key government portals</h3>
+    <div class="table-wrap">
+    <table>
+      <tr><th data-en="Agency" data-es="Dependencia">Agency</th><th>Portal</th><th data-en="What for" data-es="Para qué">What for</th></tr>
+      <tr><td><strong>SAT</strong></td><td><a href="https://www.sat.gob.mx" target="_blank" style="color:var(--accent)">sat.gob.mx</a></td><td data-en="e.firma, RFC, RESICO, CFDI, declarations" data-es="e.firma, RFC, RESICO, CFDI, declaraciones">e.firma, RFC, RESICO, CFDI, declarations</td></tr>
+      <tr><td><strong>SAS</strong></td><td><a href="https://www.gob.mx/tramites/ficha/constitucion-de-sociedad-por-acciones-simplificada-sas/SE278" target="_blank" style="color:var(--accent)">gob.mx/sas</a></td><td data-en="Online incorporation — free, 24h" data-es="Constitución en línea — gratis, 24h">Online incorporation — free, 24h</td></tr>
+      <tr><td><strong>MUA</strong></td><td><a href="https://mua.economia.gob.mx" target="_blank" style="color:var(--accent)">mua.economia.gob.mx</a></td><td data-en="Company name authorization" data-es="Autorización de denominación">Company name authorization</td></tr>
+      <tr><td><strong>IMPI SIGA</strong></td><td><a href="https://siga.impi.gob.mx" target="_blank" style="color:var(--accent)">siga.impi.gob.mx</a></td><td data-en="Trademark search + registration" data-es="Búsqueda + registro de marcas">Trademark search + registration</td></tr>
+      <tr><td><strong>IMSS IDSE</strong></td><td><a href="https://idse.imss.gob.mx" target="_blank" style="color:var(--accent)">idse.imss.gob.mx</a></td><td data-en="Employer registration + worker enrollment" data-es="Alta patronal + registro de trabajadores">Employer registration + worker enrollment</td></tr>
+      <tr><td><strong>SIAPEM CDMX</strong></td><td><a href="https://siapem.cdmx.gob.mx" target="_blank" style="color:var(--accent)">siapem.cdmx.gob.mx</a></td><td data-en="CDMX business permits (SARE for low-risk)" data-es="Permisos CDMX (SARE para bajo riesgo)">CDMX business permits (SARE fast-track)</td></tr>
+      <tr><td><strong>NAFIN</strong></td><td><a href="https://www.nafin.com" target="_blank" style="color:var(--accent)">nafin.com</a></td><td data-en="Development bank — SME credit + guarantees" data-es="Banca de desarrollo — crédito PyME + garantías">SME credit + guarantees</td></tr>
+      <tr><td><strong>INM</strong></td><td><a href="https://www.inm.gob.mx" target="_blank" style="color:var(--accent)">inm.gob.mx</a></td><td data-en="Immigration — residency + work permits for foreigners" data-es="Migración — residencia + permisos de trabajo para extranjeros">Residency + work permits for foreigners</td></tr>
+    </table>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="bottom-cta">
+  <div class="wrap">
+    <h2 data-en="Ready to work legally in Mexico?" data-es="¿Listo para trabajar legalmente en México?">Ready to work legally in Mexico?</h2>
+    <p data-en="No cost, no sign-up. Just a conversation with Mariana that ends with your personalized legal roadmap." data-es="Sin costo, sin registro. Solo una conversación con Mariana que termina con tu hoja de ruta legal personalizada.">No cost, no sign-up. Just a conversation that ends with your personalized legal roadmap.</p>
+    <a href="/chat" class="btn">🇲🇽 <span data-en="Talk to Mariana →" data-es="Habla con Mariana →">Talk to Mariana →</span></a>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">NOSTRIS Tech &copy; 2026 — Mexico Business Launch Agent — Google Cloud for Startups AI Agents Challenge</div>
+</footer>
+
+<script>
+var lang = localStorage.getItem('mxlaunch-lang') || 'en';
+function setLang(l) {
+  lang = l;
+  localStorage.setItem('mxlaunch-lang', l);
+  document.documentElement.lang = l;
+  document.getElementById('lang-en').classList.toggle('active', l==='en');
+  document.getElementById('lang-es').classList.toggle('active', l==='es');
+  document.querySelectorAll('[data-en][data-es]').forEach(function(el) {
+    var raw = el.getAttribute('data-'+l);
+    if (raw && raw.indexOf('<') !== -1) el.innerHTML = raw;
+    else if (raw) el.textContent = raw;
+  });
+}
+setLang(lang);
+</script>
+</body>
+</html>

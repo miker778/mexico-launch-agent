@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="en" id="html-root">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Dashboard — Mexico Business Launch</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700;800&family=Space+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --accent: #1A73E8; --accent-light: rgba(26,115,232,0.06);
+  --bg: #FAFAFA; --surface: #FFFFFF; --border: rgba(0,0,0,0.06);
+  --text: #0A0A0A; --text-secondary: #555; --text-disabled: #999;
+  --font: 'Space Grotesk', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+html,body { height:100%; overflow:hidden; font-family:var(--font); background:var(--bg); color:var(--text); }
+@keyframes fade-up { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:translateY(0); } }
+@keyframes pulse-dot { 0%,100% { opacity:1; transform:scale(1); } 50% { opacity:0.3; transform:scale(0.7); } }
+@keyframes slide-in { from { opacity:0; transform:translateX(16px); } to { opacity:1; transform:translateX(0); } }
+</style>
+</head>
+<body>
+<div id="app" style="display:flex;height:100dvh;background:var(--bg)"></div>
+
+<script>
+const TRACKING_ID = window.location.pathname.split('/').pop().toLowerCase();
+const TRACKING_ID_DISPLAY = TRACKING_ID.toUpperCase();
+document.documentElement.lang = localStorage.getItem('mxlaunch-lang') || 'en';
+const ACCENT = '#1A73E8';
+const ACCENT_LIGHT = 'rgba(26,115,232,0.06)';
+
+let data = null;
+let checkedItems = new Set();
+let chatMessages = [];
+let chatLoading = false;
+
+const _HTML_ATTRS = new Set(['href','target','rel','type','id','src','alt','title','placeholder','disabled','checked','value','for','name','tabindex','role','onclick','className']);
+
+function h(tag, props, ...children) {
+  const el = document.createElement(tag);
+  if (props) {
+    const styleProps = {};
+    Object.entries(props).forEach(([k, v]) => {
+      if (_HTML_ATTRS.has(k)) el[k] = v;
+      else styleProps[k] = v;
+    });
+    Object.assign(el.style, styleProps);
+  }
+  children.forEach(c => { if (typeof c === 'string') el.appendChild(document.createTextNode(c)); else if (c) el.appendChild(c); });
+  return el;
+}
+
+function fmt(n) { return n.toLocaleString('es-MX', { style:'currency', currency:'MXN', minimumFractionDigits:0 }); }
+
+function downloadPlan() {
+  if (!data) return;
+  var lines = [
+    '# Plan de Lanzamiento — ' + TRACKING_ID_DISPLAY,
+    '',
+    data.summary,
+    '',
+    '## Tu Estructura Legal',
+    'Entidad: ' + data.entity_details.name,
+    'Responsabilidad: ' + data.entity_details.liability,
+    'Costo de constitución: ' + data.entity_details.setup_cost,
+    'Tiempo estimado: ' + data.entity_details.setup_time,
+    'Régimen fiscal: ' + data.entity_details.tax_regime,
+    'Notario: ' + (data.entity_details.notary_required ? 'Sí requerido' : 'No requerido'),
+    '',
+    '## Checklist de Trámites',
+  ];
+  data.checklist.forEach(function(item, i) {
+    lines.push((i+1) + '. ' + item.title + ' — ' + item.entity + ' · ' + item.cost + ' · ' + item.time);
+    if (item.url) lines.push('   ' + item.url);
+    if (item.notes) lines.push('   ' + item.notes);
+  });
+  var dlMin = data.timeline.min_days || (data.timeline.min_weeks * 7);
+  var dlMax = data.timeline.max_days || (data.timeline.max_weeks * 7);
+  lines.push('', '## Línea de Tiempo · ' + dlMin + '–' + dlMax + ' días');
+  data.timeline.phases.forEach(function(p) {
+    lines.push('- ' + p.phase + ': ' + p.duration + (p.blocker ? ' (⚠ ' + p.blocker + ')' : ''));
+  });
+  if (data.market && data.market.notes) {
+    lines.push('', '## Mercado y Municipio', data.market.notes);
+    if (data.market.special_permits) lines.push('⚠ Permisos especiales: ' + data.market.special_permits);
+  }
+  if (data.funding && data.funding.notes) {
+    lines.push('', '## Financiamiento', data.funding.notes);
+    if (data.funding.programs) lines.push('→ ' + data.funding.programs);
+  }
+  if (data.sat && data.sat.notes) {
+    lines.push('', '## SAT — Requisitos Actuales', data.sat.notes);
+  }
+  if (data.brand && data.brand.name) {
+    lines.push('', '## Marca: ' + data.brand.name, 'Estado: ' + (data.brand.conflict_level || 'clear'));
+    if (data.brand.findings) lines.push(data.brand.findings);
+  }
+  lines.push('', '## Portales Clave');
+  data.portals.forEach(function(p) { lines.push('- ' + p.name + ': ' + p.url); });
+  var blob = new Blob([lines.join('\n')], { type: 'text/markdown;charset=utf-8' });
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'plan-' + TRACKING_ID + '.md';
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+function loadChecked() {
+  try { const s = localStorage.getItem('launch-checked-'+TRACKING_ID); if(s) checkedItems = new Set(JSON.parse(s)); } catch(e) {}
+}
+
+function saveChecked() {
+  try { localStorage.setItem('launch-checked-'+TRACKING_ID, JSON.stringify([...checkedItems])); } catch(e) {}
+}
+
+function toggleCheck(id) {
+  if (checkedItems.has(id)) checkedItems.delete(id); else checkedItems.add(id);
+  saveChecked();
+  render();
+}
+
+async function load() {
+  try {
+    const res = await fetch('/api/launch/dashboard/' + TRACKING_ID);
+    if (!res.ok) throw new Error('Dashboard not found');
+    data = await res.json();
+    try { localStorage.setItem('mxlaunch-last-plan', TRACKING_ID); } catch(e) {}
+    loadChecked();
+    render();
+  } catch(e) {
+    document.getElementById('app').innerHTML = '<div style="display:flex;align-items:center;justify-content:center;height:100%"><div style="text-align:center;color:#999"><div style="font-size:32px;margin-bottom:12px">🔍</div><div>Dashboard no encontrado</div><a href="/chat" style="display:inline-block;margin-top:16px;padding:8px 16px;border-radius:8px;background:#1A73E8;color:#fff;text-decoration:none;font-size:13px;font-weight:600">Hablar con Mariana</a></div></div>';
+  }
+}
+
+function render() {
+  if (!data) return;
+  const app = document.getElementById('app');
+  app.innerHTML = '';
+  const { checklist, costs, timeline, entity_details } = data;
+  const completed = checklist.filter(c => checkedItems.has(c.id)).length;
+  const total = checklist.length;
+  const pct = Math.round((completed / total) * 100);
+
+  // MAIN PANEL
+  const main = h('div', { flex:'1', overflowY:'auto' });
+
+  // Header
+  main.appendChild(h('div', { padding:'20px 24px', background:'#fff', borderBottom:'1px solid var(--border)', position:'sticky', top:'0', zIndex:'10', display:'flex', alignItems:'flex-start', justifyContent:'space-between', gap:'16px', flexWrap:'wrap' },
+    h('div', null,
+      h('div', { display:'flex', alignItems:'center', gap:'8px', marginBottom:'4px' },
+        h('span', { fontSize:'12px', fontFamily:'Space Mono,monospace', color:'#999', letterSpacing:'0.04em', textTransform:'uppercase' }, TRACKING_ID_DISPLAY),
+        h('span', { padding:'2px 8px', borderRadius:'100px', background:'rgba(26,115,232,0.06)', color:'#1A73E8', fontSize:'10px', fontFamily:'Space Mono,monospace', fontWeight:'600' }, data.entity_type.toUpperCase())),
+      h('h1', { fontSize:'22px', fontWeight:'700', color:'#0A0A0A', margin:'0', letterSpacing:'-0.02em' }, 'Plan de Lanzamiento'),
+      h('p', { fontSize:'13px', color:'#888', margin:'4px 0 0 0' }, data.business_type + ' · ' + data.location + ' · ' + data.entity_name)),
+    h('div', { display:'flex', gap:'8px', flexShrink:'0' },
+      (() => { const btn = document.createElement('button'); btn.textContent = '⬇ Descargar'; btn.onclick = downloadPlan; Object.assign(btn.style, { padding:'8px 14px', borderRadius:'8px', background:'rgba(26,115,232,0.06)', color:'#1A73E8', border:'none', cursor:'pointer', fontSize:'13px', fontWeight:'600', fontFamily:'Space Grotesk,sans-serif' }); return btn; })(),
+      h('a', { href:'/', padding:'8px 16px', borderRadius:'8px', background:'rgba(26,115,232,0.06)', color:'#1A73E8', textDecoration:'none', fontSize:'13px', fontWeight:'600' }, '← Nueva consulta'))));
+
+  const inner = h('div', { maxWidth:'680px', margin:'0 auto', padding:'24px 20px' });
+
+  // Summary
+  inner.appendChild(h('div', { background:'#fff', borderRadius:'14px', padding:'18px 20px', marginBottom:'20px', border:'1px solid rgba(0,0,0,0.04)', boxShadow:'0 1px 3px rgba(0,0,0,0.03)' },
+    h('p', { fontSize:'14px', lineHeight:'1.6', color:'#555', margin:'0' }, data.summary)));
+
+  // Brand card (if available)
+  if (data.brand && data.brand.name) {
+    const level = data.brand.conflict_level || 'clear';
+    const colors = { clear: { bg:'#F0FAF4', border:'rgba(34,197,94,0.2)', badge:'#22C55E', badgeBg:'rgba(34,197,94,0.1)', icon:'✅' }, possible_conflict: { bg:'#FFFBEB', border:'rgba(245,158,11,0.2)', badge:'#D97706', badgeBg:'rgba(245,158,11,0.1)', icon:'⚠️' }, likely_conflict: { bg:'#FEF2F2', border:'rgba(239,68,68,0.2)', badge:'#DC2626', badgeBg:'rgba(239,68,68,0.1)', icon:'🚫' } };
+    const c = colors[level] || colors.clear;
+    const label = { clear: 'Disponible', possible_conflict: 'Posible conflicto', likely_conflict: 'Conflicto detectado' }[level] || level;
+    inner.appendChild(h('div', { background:c.bg, borderRadius:'14px', padding:'18px 20px', marginBottom:'20px', border:'1px solid '+c.border },
+      h('div', { display:'flex', alignItems:'center', gap:'10px', marginBottom:'8px' },
+        h('span', { fontSize:'18px' }, c.icon),
+        h('span', { fontSize:'14px', fontWeight:'700', color:'#0A0A0A' }, 'Marca: ' + data.brand.name),
+        h('span', { padding:'2px 10px', borderRadius:'100px', background:c.badgeBg, color:c.badge, fontSize:'11px', fontWeight:'700', fontFamily:'Space Mono,monospace' }, label)),
+      data.brand.findings ? h('p', { fontSize:'13px', color:'#555', lineHeight:'1.5', margin:'0 0 8px 0' }, data.brand.findings) : null,
+      h('a', { href:'https://siga.impi.gob.mx', target:'_blank', rel:'noopener noreferrer', display:'inline-flex', alignItems:'center', gap:'4px', padding:'5px 12px', borderRadius:'100px', background:'rgba(26,115,232,0.06)', color:'#1A73E8', textDecoration:'none', fontSize:'12px', fontWeight:'600' }, 'Buscar en IMPI ↗')));
+  }
+
+  // Market card — always show
+  inner.appendChild(h('div', { background:'#F8F9FF', borderRadius:'14px', padding:'18px 20px', marginBottom:'20px', border:'1px solid rgba(26,115,232,0.1)' },
+    h('div', { display:'flex', alignItems:'center', gap:'8px', marginBottom:'8px' },
+      h('span', { fontSize:'16px' }, '📍'),
+      h('span', { fontSize:'14px', fontWeight:'700', color:'#0A0A0A' }, 'Mercado local y municipio')),
+    h('p', { fontSize:'13px', color:'#555', lineHeight:'1.5', margin:'0' + ((data.market && data.market.special_permits) ? ' 0 8px 0' : '') },
+      (data.market && data.market.notes) ? data.market.notes : 'El agente de mercado investigó los requisitos para tu giro y ubicación.'),
+    (data.market && data.market.special_permits) ? h('div', { marginTop:'8px', padding:'8px 12px', borderRadius:'8px', background:'rgba(245,158,11,0.08)', border:'1px solid rgba(245,158,11,0.15)' },
+      h('span', { fontSize:'12px', fontWeight:'600', color:'#D97706' }, '⚠ Permisos especiales: '),
+      h('span', { fontSize:'12px', color:'#555' }, data.market.special_permits)) : null));
+
+  // Funding card — always show
+  inner.appendChild(h('div', { background:'#F0F7FF', borderRadius:'14px', padding:'18px 20px', marginBottom:'20px', border:'1px solid rgba(26,115,232,0.12)' },
+    h('div', { display:'flex', alignItems:'center', gap:'8px', marginBottom:'8px' },
+      h('span', { fontSize:'16px' }, '💰'),
+      h('span', { fontSize:'14px', fontWeight:'700', color:'#0A0A0A' }, 'Financiamiento disponible')),
+    h('p', { fontSize:'13px', color:'#555', lineHeight:'1.55', margin:'0' + ((data.funding && data.funding.programs) ? ' 0 8px 0' : '') },
+      (data.funding && data.funding.notes) ? data.funding.notes : 'El agente de fondeo investigó programas NAFIN, INADEM y estatales para tu perfil.'),
+    (data.funding && data.funding.programs) ? h('div', { padding:'8px 12px', borderRadius:'8px', background:'rgba(26,115,232,0.06)', fontSize:'12px', color:'#1A73E8', fontWeight:'600' }, '→ ' + data.funding.programs) : null,
+    h('a', { href:'https://www.nafin.com', target:'_blank', rel:'noopener noreferrer', display:'inline-flex', alignItems:'center', gap:'4px', marginTop:'8px', padding:'5px 12px', borderRadius:'100px', background:'rgba(26,115,232,0.06)', color:'#1A73E8', textDecoration:'none', fontSize:'12px', fontWeight:'600' }, 'Ver NAFIN ↗')));
+
+  // SAT card — always show
+  inner.appendChild(h('div', { background:'#FFFBF0', borderRadius:'14px', padding:'18px 20px', marginBottom:'20px', border:'1px solid rgba(245,158,11,0.15)' },
+    h('div', { display:'flex', alignItems:'center', gap:'8px', marginBottom:'8px' },
+      h('span', { fontSize:'16px' }, '🏦'),
+      h('span', { fontSize:'14px', fontWeight:'700', color:'#0A0A0A' }, 'SAT — Requisitos actuales')),
+    h('p', { fontSize:'13px', color:'#555', lineHeight:'1.55', margin:'0' },
+      (data.sat && data.sat.notes) ? data.sat.notes : 'El agente SAT verificó los requisitos actuales de inscripción y elegibilidad RESICO para tu perfil.')));
+
+  // Progress
+  inner.appendChild(h('div', { marginBottom:'20px' },
+    h('div', { display:'flex', alignItems:'center', justifyContent:'space-between', marginBottom:'8px' },
+      h('span', { fontSize:'12px', fontFamily:'Space Mono,monospace', color:'#999', textTransform:'uppercase', letterSpacing:'0.04em' }, 'Progreso'),
+      h('span', { fontSize:'14px', fontWeight:'700', color:'#1A73E8', fontFamily:'Space Mono,monospace' }, completed+'/'+total+' · '+pct+'%')),
+    h('div', { height:'6px', borderRadius:'3px', background:'rgba(0,0,0,0.06)', overflow:'hidden' },
+      h('div', { height:'100%', borderRadius:'3px', background:'linear-gradient(90deg, #1A73E8, #4A90D9)', width:pct+'%', transition:'width 400ms cubic-bezier(0.34,1.56,0.64,1)' }))));
+
+  // Checklist
+  inner.appendChild(h('h2', { fontSize:'16px', fontWeight:'700', color:'#0A0A0A', margin:'0 0 12px 0' }, 'Checklist de Trámites'));
+  const cl = h('div', { display:'flex', flexDirection:'column', gap:'8px', marginBottom:'24px' });
+  checklist.forEach(item => {
+    const isChecked = checkedItems.has(item.id);
+    const card = h('div', {
+      background: isChecked?'#F5F8FF':'#fff', borderRadius:'12px', padding:'14px 16px',
+      border: isChecked?'1px solid rgba(26,115,232,0.15)':'1px solid rgba(0,0,0,0.05)',
+      display:'flex', gap:'12px', boxShadow:'0 1px 2px rgba(0,0,0,0.02)', transition:'all 250ms', cursor:'pointer',
+      animation:'fade-up 0.3s ease-out',
+    });
+    card.onclick = () => toggleCheck(item.id);
+
+    card.appendChild(h('div', { width:'22px', height:'22px', borderRadius:'50%', border:isChecked?'none':'2px solid #CCC', background:isChecked?'#1A73E8':'transparent', display:'flex', alignItems:'center', justifyContent:'center', flexShrink:'0', marginTop:'1px', transition:'all 200ms' },
+      isChecked ? h('span', { color:'#fff', fontSize:'12px', lineHeight:'1' }, '✓') : null));
+
+    const body = h('div', { flex:'1', minWidth:'0' },
+      h('div', { fontSize:'14px', fontWeight:'600', color:isChecked?'#888':'#0A0A0A', textDecoration:isChecked?'line-through':'none', transition:'color 200ms' }, item.title),
+      h('div', { fontSize:'11px', fontFamily:'Space Mono,monospace', color:'#BBB', marginTop:'2px' }, item.entity + ' · ' + item.cost + ' · ' + item.time),
+      h('div', { fontSize:'12px', color:'#888', marginTop:'4px', lineHeight:'1.4' }, item.notes));
+
+    if (item.url && item.url_label) {
+      const btn = h('a', { display:'inline-flex', alignItems:'center', gap:'4px', marginTop:'6px', padding:'5px 12px', borderRadius:'100px', background:'rgba(26,115,232,0.06)', color:'#1A73E8', textDecoration:'none', fontSize:'12px', fontWeight:'600', fontFamily:'Space Grotesk,sans-serif', transition:'background 200ms', href:item.url, target:'_blank', rel:'noopener noreferrer' }, item.url_label + ' ↗');
+      btn.onclick = e => e.stopPropagation();
+      btn.onmouseenter = () => btn.style.background = 'rgba(26,115,232,0.12)';
+      btn.onmouseleave = () => btn.style.background = 'rgba(26,115,232,0.06)';
+      body.appendChild(btn);
+    }
+    card.appendChild(body);
+    cl.appendChild(card);
+  });
+  inner.appendChild(cl);
+
+  // Entity Details
+  inner.appendChild(h('div', { background:'#fff', borderRadius:'14px', padding:'18px 20px', marginBottom:'20px', border:'1px solid rgba(0,0,0,0.04)', boxShadow:'0 1px 3px rgba(0,0,0,0.03)' },
+    h('h2', { fontSize:'14px', fontWeight:'700', color:'#0A0A0A', margin:'0 0 10px 0', fontFamily:'Space Mono,monospace', textTransform:'uppercase', letterSpacing:'0.04em' }, 'Tu Estructura Legal'),
+    h('div', { display:'grid', gridTemplateColumns:'1fr 1fr', gap:'6px 16px' },
+      h('div', { fontSize:'12px', color:'#999' }, 'Entidad'), h('div', { fontSize:'12px', fontWeight:'600', color:'#333' }, entity_details.name),
+      h('div', { fontSize:'12px', color:'#999' }, 'Responsabilidad'), h('div', { fontSize:'12px', fontWeight:'600', color:'#333' }, entity_details.liability),
+      h('div', { fontSize:'12px', color:'#999' }, 'Costo'), h('div', { fontSize:'12px', fontWeight:'600', color:'#333' }, entity_details.setup_cost),
+      h('div', { fontSize:'12px', color:'#999' }, 'Tiempo'), h('div', { fontSize:'12px', fontWeight:'600', color:'#333' }, entity_details.setup_time),
+      h('div', { fontSize:'12px', color:'#999' }, 'Régimen'), h('div', { fontSize:'12px', fontWeight:'600', color:'#333' }, entity_details.tax_regime),
+      h('div', { fontSize:'12px', color:'#999' }, 'Notario'), h('div', { fontSize:'12px', fontWeight:'600', color:entity_details.notary_required?'#D71921':'#1A73E8' }, entity_details.notary_required?'Sí requerido':'No requerido'))));
+
+  // Timeline
+  const tlMin = timeline.min_days || (timeline.min_weeks * 7);
+  const tlMax = timeline.max_days || (timeline.max_weeks * 7);
+  inner.appendChild(h('div', { background:'#fff', borderRadius:'14px', padding:'18px 20px', marginBottom:'20px', border:'1px solid rgba(0,0,0,0.04)', boxShadow:'0 1px 3px rgba(0,0,0,0.03)' },
+    h('h2', { fontSize:'14px', fontWeight:'700', color:'#0A0A0A', margin:'0 0 12px 0', fontFamily:'Space Mono,monospace', textTransform:'uppercase', letterSpacing:'0.04em' }, 'Línea de Tiempo · ' + tlMin + '–' + tlMax + ' días'),
+    h('div', { display:'flex', flexDirection:'column', gap:'10px' },
+      ...timeline.phases.map((p,i) => h('div', { display:'flex', gap:'12px', alignItems:'flex-start' },
+        h('div', { width:'8px', height:'8px', borderRadius:'50%', background:i===0?'#1A73E8':'#E0E0E0', flexShrink:'0', marginTop:'4px' }),
+        h('div', null,
+          h('div', { fontSize:'13px', fontWeight:'600', color:'#333' }, p.phase),
+          h('div', { fontSize:'11px', color:'#999', marginTop:'1px' }, p.duration + (p.blocker?' · ⚠ '+p.blocker:''))))))));
+
+  // Costs
+  const isForeign = data.entity_type === 'extranjero_empresa';
+  const fmtMxn = n => n.toLocaleString('es-MX', { style:'currency', currency:'MXN', minimumFractionDigits:0 });
+  const mxnToUsd = n => '$' + Math.round(n / 18.5).toLocaleString('en-US') + ' USD';
+  const setupRange = fmtMxn(costs.setup_total_low) + '–' + fmtMxn(costs.setup_total_high) + (isForeign ? ' (' + mxnToUsd(costs.setup_total_low) + '–' + mxnToUsd(costs.setup_total_high) + ')' : '');
+  const costsDiv = h('div', { background:'#fff', borderRadius:'14px', padding:'18px 20px', marginBottom:'20px', border:'1px solid rgba(0,0,0,0.04)', boxShadow:'0 1px 3px rgba(0,0,0,0.03)' },
+    h('h2', { fontSize:'14px', fontWeight:'700', color:'#0A0A0A', margin:'0 0 12px 0', fontFamily:'Space Mono,monospace', textTransform:'uppercase', letterSpacing:'0.04em' }, 'Costos · Setup ' + setupRange),
+    isForeign ? h('div', { padding:'6px 10px', borderRadius:'8px', background:'rgba(124,58,237,0.05)', border:'1px solid rgba(124,58,237,0.1)', fontSize:'11px', color:'#7C3AED', fontFamily:'Space Mono,monospace', marginBottom:'10px' }, '🌍 Tipo de cambio referencia: ~$18.5 MXN / USD · Los costos INM pueden pagarse en USD en frontera') : null,
+    h('div', { fontSize:'13px', color:'#999', marginBottom:'8px' }, 'Única vez'));
+  costs.setup.forEach(s => {
+    const row = h('div', { display:'flex', justifyContent:'space-between', padding:'4px 0', fontSize:'13px' },
+      h('span', { color:'#555' }, s.name));
+    const costVal = h('span', { fontWeight:'600', color:'#333', fontFamily:'Space Mono,monospace' }, s.cost);
+    row.appendChild(costVal);
+    costsDiv.appendChild(row);
+  });
+  costsDiv.appendChild(h('div', { fontSize:'13px', color:'#999', marginTop:'12px', marginBottom:'8px' }, 'Mensual'));
+  costs.monthly.forEach(s => {
+    const row = h('div', { display:'flex', justifyContent:'space-between', padding:'4px 0', fontSize:'13px' },
+      h('span', { color:'#555' }, s.name));
+    row.appendChild(h('span', { fontWeight:'600', color:'#333', fontFamily:'Space Mono,monospace' }, s.cost));
+    costsDiv.appendChild(row);
+  });
+  inner.appendChild(costsDiv);
+
+  // Portals
+  inner.appendChild(h('div', { background:'#fff', borderRadius:'14px', padding:'18px 20px', marginBottom:'20px', border:'1px solid rgba(0,0,0,0.04)', boxShadow:'0 1px 3px rgba(0,0,0,0.03)' },
+    h('h2', { fontSize:'14px', fontWeight:'700', color:'#0A0A0A', margin:'0 0 12px 0', fontFamily:'Space Mono,monospace', textTransform:'uppercase', letterSpacing:'0.04em' }, 'Portales Clave'),
+    h('div', { display:'flex', flexWrap:'wrap', gap:'8px' },
+      ...data.portals.map(p => h('a', { href:p.url, target:'_blank', rel:'noopener noreferrer', padding:'8px 14px', borderRadius:'8px', background:'rgba(26,115,232,0.06)', color:'#1A73E8', textDecoration:'none', fontSize:'12px', fontWeight:'600', title:p.purpose }, p.name + ' ↗')))));
+
+  main.appendChild(inner);
+  app.appendChild(main);
+
+  // CHAT PANEL — built manually so id/type/onclick go on the element, not el.style
+  const chatPanel = h('div', { width:'380px', flexShrink:'0', background:'#fff', borderLeft:'1px solid var(--border)', display:'flex', flexDirection:'column', height:'100dvh' });
+
+  chatPanel.appendChild(h('div', { padding:'14px 16px', borderBottom:'1px solid var(--border)', fontSize:'14px', fontWeight:'600', color:'#0A0A0A', display:'flex', alignItems:'center', gap:'6px' }, '💬 Preguntar a Mariana'));
+
+  const chatMsgs = document.createElement('div');
+  chatMsgs.id = 'chat-msgs';
+  Object.assign(chatMsgs.style, { flex:'1', overflowY:'auto', padding:'12px 16px' });
+  chatPanel.appendChild(chatMsgs);
+
+  const chatFooter = h('div', { padding:'10px 16px', borderTop:'1px solid var(--border)' });
+  const chatRow = h('div', { display:'flex', gap:'6px' });
+
+  const chatInput = document.createElement('input');
+  chatInput.id = 'chat-input';
+  chatInput.type = 'text';
+  chatInput.placeholder = 'Preguntar...';
+  Object.assign(chatInput.style, { flex:'1', padding:'8px 12px', borderRadius:'10px', border:'1px solid rgba(0,0,0,0.08)', background:'#FAFAFA', color:'#333', fontSize:'13px', outline:'none', fontFamily:'Space Grotesk,sans-serif' });
+  chatInput.onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendChat(); } };
+
+  const chatBtn = document.createElement('button');
+  chatBtn.textContent = '↑';
+  chatBtn.onclick = () => sendChat();
+  Object.assign(chatBtn.style, { padding:'8px 14px', borderRadius:'10px', border:'none', background:'#1A73E8', color:'#fff', fontSize:'13px', fontWeight:'600', cursor:'pointer', fontFamily:'Space Grotesk,sans-serif' });
+
+  chatRow.appendChild(chatInput);
+  chatRow.appendChild(chatBtn);
+  chatFooter.appendChild(chatRow);
+  chatPanel.appendChild(chatFooter);
+
+  setTimeout(() => { renderChatMsgs(); }, 50);
+  app.appendChild(chatPanel);
+}
+
+function renderChatMsgs() {
+  const container = document.getElementById('chat-msgs');
+  if (!container) return;
+  container.innerHTML = chatMessages.length === 0
+    ? '<div style="text-align:center;padding:30px 10px;color:#BBB;font-size:13px;line-height:1.5">¿Dudas sobre algún paso?<br/>Mariana te ayuda con tu plan.</div>'
+    : '';
+  chatMessages.forEach(msg => {
+    container.appendChild(h('div', { display:'flex', justifyContent:msg.role==='user'?'flex-end':'flex-start', marginBottom:'6px' },
+      h('div', { maxWidth:'88%', padding:'8px 12px', borderRadius:msg.role==='user'?'14px 14px 4px 14px':'4px 14px 14px 14px', background:msg.role==='user'?'#1A73E8':'rgba(26,115,232,0.06)', color:msg.role==='user'?'#fff':'#333', fontSize:'13px', lineHeight:'1.45', whiteSpace:'pre-wrap' }, msg.text)));
+  });
+  if (chatLoading) {
+    container.appendChild(h('div', { display:'flex', gap:'4px', padding:'8px 12px' },
+      ...[0,1,2].map(i => h('div', { width:'5px', height:'5px', borderRadius:'50%', background:'#CCC', animation:`pulse-dot 1.2s ease-in-out ${i*0.15}s infinite` }))));
+  }
+  const b = document.createElement('div');
+  container.appendChild(b);
+  b.scrollIntoView({ behavior: 'smooth' });
+}
+
+async function sendChat() {
+  const inp = document.getElementById('chat-input');
+  if (!inp || !inp.value.trim() || chatLoading) return;
+  const text = inp.value.trim();
+  inp.value = '';
+  chatMessages.push({ role: 'user', text });
+  chatLoading = true;
+  renderChatMsgs();
+
+  try {
+    const res = await fetch('/api/launch/dashboard/' + TRACKING_ID + '/chat', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ message: text, user_id: 'demo', session_id: 'dash-' + TRACKING_ID, lang: document.documentElement.lang || 'es' }),
+    });
+
+    if (!res.ok || !res.body) {
+      chatMessages.push({ role: 'agent', text: 'Error al conectar.' });
+      chatLoading = false;
+      renderChatMsgs();
+      return;
+    }
+
+    const reader = res.body.getReader();
+    const decoder = new TextDecoder();
+    let buffer = '';
+    let agentText = '';
+    let hasBubble = false;
+
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      buffer += decoder.decode(value, { stream: true });
+      const lines = buffer.split('\n');
+      buffer = lines.pop() || '';
+      for (const line of lines) {
+        if (!line.trim()) continue;
+        try {
+          const parsed = JSON.parse(line);
+          if (parsed.type === 'text') {
+            agentText += parsed.content || '';
+            if (!hasBubble) { chatMessages.push({ role:'agent', text:agentText }); hasBubble = true; }
+            else chatMessages[chatMessages.length-1].text = agentText;
+            renderChatMsgs();
+          } else if (parsed.type === 'error') {
+            chatMessages.push({ role:'agent', text:'❌ '+parsed.text });
+            renderChatMsgs();
+          }
+        } catch(e) {}
+      }
+    }
+  } catch {
+    chatMessages.push({ role: 'agent', text: 'Error al conectar.' });
+  }
+  chatLoading = false;
+  renderChatMsgs();
+  const ci = document.getElementById('chat-input');
+  if (ci) setTimeout(() => ci.focus(), 50);
+}
+
+load();
+</script>
+</body>
+</html>
